@@ -7,7 +7,7 @@ import type { AvatarDTO } from "@/lib/hooks";
 import { Avatar, Button, ErrorBox } from "./ui";
 
 const GLYPHS = ["🦊", "🐼", "🦉", "🐙", "🦄", "🐯", "🐸", "🐧", "🦁", "🐨", "🐲", "👾", "🤖", "🧙", "🌵", "🪐"];
-const COLORS = ["#8b6cff", "#4cc2ff", "#ff7a5c", "#f5b942", "#4fe0a5", "#e76bff", "#5b6cff", "#ff5470"];
+const COLORS = ["#2f4bff", "#ff6b2c", "#15151c", "#0e8a43", "#8f6200", "#d0213b", "#0f8fb3", "#7a3cf0"];
 const FRAMES: AvatarDTO["frame"][] = ["round", "squircle", "hex"];
 
 export function AvatarEditor({ initial, onSaved, cta = "Enregistrer" }: { initial: AvatarDTO; onSaved?: () => void; cta?: string }) {

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu mobile</title>
+<style>
+  :root { --ground: #eef0f5; --ink: #15151c; --muted: #5b5e6e; --chip: #e3e6ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); font: 14px/1.3 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  select, input, button { font: inherit; height: 34px; border: 0; border-radius: 17px; padding: 0 12px; background: #fff; color: var(--ink); }
+  button { font-weight: 700; cursor: pointer; }
+  button.dark { background: var(--ink); color: #fff; }
+  input { flex: 1 1 180px; min-width: 0; }
+  #stage { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; padding: 6px 14px 14px; overflow: hidden; }
+  #phone { background: var(--ink); border-radius: 46px; padding: 12px; transform-origin: top center; }
+  iframe { display: block; border: 0; border-radius: 34px; background: #fff; }
+  #size { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <select id="device" aria-label="Appareil">
+    <option value="390x844">iPhone 14 / 15 (390 × 844)</option>
+    <option value="412x915">Pixel 7 (412 × 915)</option>
+    <option value="375x667">iPhone SE (375 × 667)</option>
+    <option value="360x780">Petit Android (360 × 780)</option>
+  </select>
+  <input id="path" value="/" aria-label="Adresse dans l'app">
+  <button id="go" class="dark">Ouvrir</button>
+  <button id="reload">Recharger</button>
+  <span id="size"></span>
+</header>
+<div id="stage"><div id="phone"><iframe id="app" title="DUOVERSE sur téléphone"></iframe></div></div>
+<script>
+  const APP = "http://localhost:3000";
+  const $ = (id) => document.getElementById(id);
+  const frame = $("app"), phone = $("phone"), stage = $("stage");
+  const saved = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+  $("device").value = saved("device", "390x844");
+  function layout() {
+    const [w, h] = $("device").value.split("x").map(Number);
+    frame.width = w; frame.height = h;
+    const scale = Math.min(1, (stage.clientHeight - 20) / (h + 24), (stage.clientWidth - 28) / (w + 24));
+    phone.style.transform = `scale(${scale})`;
+    $("size").textContent = `${w} × ${h}, zoom ${Math.round(scale * 100)} %`;
+  }
+  function open(path) {
+    const p = path.startsWith("/") ? path : "/" + path;
+    $("path").value = p;
+    frame.src = APP + p;
+  }
+  $("device").onchange = () => { save("device", $("device").value); layout(); };
+  $("go").onclick = () => open($("path").value);
+  $("path").onkeydown = (e) => { if (e.key === "Enter") open($("path").value); };
+  $("reload").onclick = () => { try { frame.contentWindow.location.reload(); } catch { open($("path").value); } };
+  frame.onload = () => { try { $("path").value = frame.contentWindow.location.pathname; } catch {} };
+  addEventListener("resize", layout);
+  layout();
+  open("/");
+</script>
+</body>
+</html>

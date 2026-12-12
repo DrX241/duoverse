@@ -21,7 +21,7 @@ export function Logo({ small }: { small?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark size={small ? 26 : 32} />
-      <span className={small ? "font-display text-sm" : "font-display text-base"}>DUOVERSE</span>
+      <span className={small ? "font-display text-sm max-[359px]:sr-only" : "font-display text-base"}>DUOVERSE</span>
     </span>
   );
 }

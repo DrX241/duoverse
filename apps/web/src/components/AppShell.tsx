@@ -40,8 +40,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (bare) return <main className="mx-auto min-h-dvh max-w-2xl px-4 py-6">{children}</main>;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-1 bg-panel px-4 py-6 lg:flex">
+    <div className="relative flex h-dvh flex-col overflow-hidden lg:grid lg:grid-cols-[232px_1fr]">
+      <aside className="hidden h-dvh overflow-y-auto flex-col gap-1 bg-panel px-4 py-6 lg:flex">
         <Link href="/" className="mb-6 px-2">
           <Logo />
         </Link>
@@ -67,20 +67,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:h-dvh">
         <TopBar compact={inGame} />
-        <main className={clsx("mx-auto w-full max-w-5xl flex-1 px-4 pt-4 sm:px-6", inGame ? "pb-6" : "pb-28 lg:pb-10")}>{children}</main>
+        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <main className="mx-auto w-full max-w-5xl px-4 pt-4 pb-8 sm:px-6 lg:pb-10">{children}</main>
+        </div>
       </div>
 
       {!inGame && (
-        <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-30 bg-panel px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+        <nav aria-label="Navigation principale" className="no-select shrink-0 bg-panel px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
           <ul className="grid grid-cols-5">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={active(pathname, n.href) ? "page" : undefined}
-                  className={clsx("press mx-auto flex w-full max-w-[5.5rem] flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-bold", active(pathname, n.href) ? "bg-ink text-white" : "text-muted")}
+                  className={clsx("press mx-auto flex w-full max-w-[5.5rem] flex-col items-center gap-1 whitespace-nowrap rounded-2xl py-2 text-[11px] leading-none font-bold", active(pathname, n.href) ? "bg-ink text-white" : "text-muted")}
                 >
                   <Icon d={n.icon} />
                   {t(n.key)}
@@ -98,8 +100,8 @@ function TopBar({ compact }: { compact: boolean }) {
   const { connected } = useSocket();
   const { data: me } = useMe();
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-abyss px-4 py-2.5 sm:px-6">
-      <Link href="/" className="lg:invisible">
+    <header className="z-20 flex shrink-0 items-center justify-between gap-3 bg-abyss px-4 py-2.5 sm:px-6">
+      <Link href="/" className="min-w-0 lg:invisible">
         <Logo small />
       </Link>
       <div className="flex min-w-0 items-center gap-2">
@@ -111,11 +113,11 @@ function TopBar({ compact }: { compact: boolean }) {
           <span className={clsx("h-2 w-2 rounded-full", connected ? "bg-ok" : "animate-pulse bg-gold")} />
           {connected ? <span className={compact ? "sr-only" : "sr-only sm:not-sr-only"}>{t("conn.online")}</span> : t("conn.offline")}
         </span>
-        <Link href="/chat" className="press grid h-11 w-11 place-items-center rounded-full bg-panel text-ink" aria-label="Discussion du duo">
+        <Link href="/chat" className="press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-panel text-ink" aria-label="Discussion du duo">
           <Icon d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" size={20} />
         </Link>
         <Notifications />
-        <Link href="/me" aria-label="Mon profil" className="rounded-full">
+        <Link href="/me" aria-label="Mon profil" className="shrink-0 rounded-full">
           <Avatar avatar={me?.user.avatar} size={34} />
         </Link>
       </div>
@@ -141,7 +143,7 @@ function Notifications() {
         onClick={toggle}
         aria-expanded={open}
         aria-label={unread ? `Notifications, ${unread} non lues` : "Notifications"}
-        className="press relative grid h-11 w-11 place-items-center rounded-full bg-panel text-ink"
+        className="press relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-panel text-ink"
       >
         <Icon d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4" size={20} />
         {unread > 0 && <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-ember px-1 text-[10px] font-bold text-ink">{unread}</span>}

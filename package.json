@@ -22,7 +22,8 @@
     "db:migrate": "pnpm --filter @duoverse/server db:migrate",
     "db:seed": "pnpm --filter @duoverse/server db:seed",
     "db:reset": "pnpm --filter @duoverse/server db:reset",
-    "setup": "pnpm install && pnpm db:up && pnpm db:migrate && pnpm db:seed"
+    "setup": "pnpm install && pnpm db:up && pnpm db:migrate && pnpm db:seed",
+    "phone": "node tools/phone-preview/server.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -5,10 +5,10 @@
  */
 const fr = {
   "nav.home": "Accueil",
-  "nav.play": "Jouer",
-  "nav.world": "Notre monde",
-  "nav.compete": "Compétitions",
-  "nav.duo": "Notre duo",
+  "nav.play": "Jeux",
+  "nav.world": "Monde",
+  "nav.compete": "Scores",
+  "nav.duo": "Duo",
   "common.loading": "Chargement…",
   "common.retry": "Réessayer",
   "common.cancel": "Annuler",

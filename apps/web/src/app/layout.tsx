@@ -7,13 +7,15 @@ const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", displa
 
 export const metadata: Metadata = {
   title: "DUOVERSE",
-  description: "Two players. Infinite possibilities. La plateforme de jeux pour jouer à deux, ensemble ou à distance.",
+  description: "Des jeux pour jouer à deux, ensemble ou à distance.",
   applicationName: "DUOVERSE",
   authors: [{ name: "MIET" }],
   creator: "MIET",
   publisher: "MIET",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "DUOVERSE" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { themeColor: "#eef0f5", width: "device-width", initialScale: 1, viewportFit: "cover" };
