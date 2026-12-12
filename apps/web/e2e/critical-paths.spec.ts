@@ -85,9 +85,9 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   const note = `Indice partagé ${Date.now()}`;
   await b.getByLabel("Ajouter une note pour ton duo").fill(note);
   await b.getByRole("button", { name: "Épingler la note" }).click();
-  await expect(b.getByText(note)).toBeVisible();
+  await expect(b.getByRole("list", { name: "Notes et documents partagés" }).getByText(note)).toBeVisible();
   await a2.reload();
-  await expect(a2.getByText(note)).toBeVisible();
+  await expect(a2.getByRole("list", { name: "Notes et documents partagés" }).getByText(note)).toBeVisible();
 
   // ── Duo World: DuoCoins spent server-side, world synchronized between both accounts ──
   await a2.goto("/world");
