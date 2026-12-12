@@ -62,9 +62,13 @@ export async function buildApp(config: Config, opts: { prisma?: PrismaClient; lo
     return reply.status(500).send({ error: { code: "INTERNAL", message: "Erreur interne du serveur." } });
   });
 
-  app.get("/api/health", async () => {
+  // Liveness only: polled by the host and the keep-alive job, so it must not wake a
+  // scale-to-zero database (Neon free tier bills compute hours).
+  app.get("/api/health", async () => ({ ok: true, time: new Date().toISOString() }));
+  // Readiness, including the database. For manual checks.
+  app.get("/api/health/db", async () => {
     await prisma.$queryRaw`SELECT 1`;
-    return { ok: true, time: new Date().toISOString() };
+    return { ok: true, db: true, time: new Date().toISOString() };
   });
 
   authRoutes(app, ctx);

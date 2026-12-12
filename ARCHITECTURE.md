@@ -153,7 +153,7 @@ Schema: `apps/server/prisma/schema.prisma`. Migrations: `apps/server/prisma/migr
 ## 9. Observability & operations
 
 - **Logs:** pino JSON logs through Fastify (`LOG_LEVEL`). Errors are logged with request ids.
-- **Health:** `GET /api/health` also checks the database.
+- **Health:** `GET /api/health` is liveness only and never touches the database, so a scale-to-zero database such as Neon can suspend. `GET /api/health/db` also runs `SELECT 1`.
 - **Migrations:** `prisma migrate deploy`, run automatically by the server container.
 - **Backups:** not automated by this repository. Use managed PostgreSQL backups or `pg_dump` on a schedule. The `pgdata` volume holds the data in Docker setups.
 - **Not set up yet:** monitoring with metrics and alerting (Phase 2: OpenTelemetry + Prometheus endpoint).

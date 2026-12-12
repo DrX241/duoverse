@@ -19,7 +19,7 @@ DUOVERSE is a web/mobile (PWA) gaming platform for two people, whether they live
 | [PRODUCT_SPEC.md](PRODUCT_SPEC.md) | Product vision and implementation status of each spec section. |
 | [GAME_SDK.md](GAME_SDK.md) | How to write and plug in a new game. |
 | [ROADMAP.md](ROADMAP.md) | Phases 1 to 4, and what is left. |
-| [DEPLOY.md](DEPLOY.md) | Free deployment guide (Supabase + Render + Vercel + GitHub), in French. |
+| [DEPLOY.md](DEPLOY.md) | Free deployment guide (Neon + Render + Vercel + GitHub), in French. |
 
 ## Requirements
 
