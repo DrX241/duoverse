@@ -56,6 +56,7 @@ export default function Welcome() {
       <p className="mt-8 text-xs text-faint">
         Les scores de DUOVERSE mesurent des parties, pas votre relation. Jouez pour le plaisir, la complicité et la revanche.
       </p>
+      <p className="mt-3 text-xs text-faint">Un jeu édité par MIET.</p>
     </main>
   );
 }

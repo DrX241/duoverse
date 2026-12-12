@@ -2,6 +2,8 @@
 
 **Two players. Infinite possibilities.**
 
+Published by **MIET**.
+
 DUOVERSE is a web/mobile (PWA) gaming platform for two people, whether they live together or apart. Each player has their own account and device, and both join the same authoritative multiplayer session.
 
 > Status: **Phase 1 MVP.** The four MVP games can be played between two real accounts. See the status table below and [ROADMAP.md](ROADMAP.md). Everything not yet built is labelled "Bientôt" in the UI and in the docs.

@@ -9,6 +9,10 @@ const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", 
 export const metadata: Metadata = {
   title: "DUOVERSE",
   description: "Two players. Infinite possibilities. La plateforme de jeux pour jouer à deux, ensemble ou à distance.",
+  applicationName: "DUOVERSE",
+  authors: [{ name: "MIET" }],
+  creator: "MIET",
+  publisher: "MIET",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg" },
 };

@@ -160,6 +160,7 @@ export default function MePage() {
           </Button>
         </div>
       </Modal>
+      <p className="text-center text-xs text-faint">DUOVERSE est un jeu édité par MIET.</p>
     </div>
   );
 }

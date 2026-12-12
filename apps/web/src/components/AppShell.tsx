@@ -57,6 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="mt-auto">
           <PartnerCard />
+          <p className="mt-3 px-2 text-xs text-faint">Édité par MIET</p>
         </div>
       </aside>
 
