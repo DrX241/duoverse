@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* DUOVERSE design tokens — "two signals".
+   Seat A = ion (violet), seat B = ember (coral), shared/coop = tide (blue). */
+@theme {
+  --color-abyss: #0d0b24;
+  --color-abyss-2: #120f2e;
+  --color-panel: #17143a;
+  --color-panel-2: #1f1b4a;
+  --color-line: #2c2766;
+  --color-ink: #ece9ff;
+  --color-muted: #9d97c9;
+  --color-faint: #6c66a0;
+  --color-ion: #8b6cff;
+  --color-ember: #ff7a5c;
+  --color-tide: #4cc2ff;
+  --color-gold: #f5b942;
+  --color-ok: #4fe0a5;
+  --color-danger: #ff5470;
+
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui;
+
+  --radius-panel: 1.25rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-abyss);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-image:
+    radial-gradient(60rem 30rem at 0% -10%, rgb(139 108 255 / 0.12), transparent 60%),
+    radial-gradient(50rem 30rem at 110% 0%, rgb(255 122 92 / 0.08), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-tide);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* The duo seam: the one signature element (home hero, lobby). */
+@keyframes orbit-a {
+  0%, 100% { transform: translateX(0) }
+  50% { transform: translateX(6px) }
+}
+@keyframes orbit-b {
+  0%, 100% { transform: translateX(0) }
+  50% { transform: translateX(-6px) }
+}
+.orb-a { animation: orbit-a 5s ease-in-out infinite; }
+.orb-b { animation: orbit-b 5s ease-in-out infinite; }
+
+@keyframes pop {
+  from { transform: scale(0.94); opacity: 0 }
+  to { transform: scale(1); opacity: 1 }
+}
+.pop { animation: pop 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

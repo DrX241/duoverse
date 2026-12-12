@@ -1,0 +1,35 @@
+{
+  "name": "duoverse",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DUOVERSE — Two players. Infinite possibilities.",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @duoverse/server --filter @duoverse/web dev",
+    "dev:server": "pnpm --filter @duoverse/server dev",
+    "dev:web": "pnpm --filter @duoverse/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:engine": "pnpm --filter @duoverse/engine test",
+    "test:server": "pnpm --filter @duoverse/server test",
+    "test:e2e": "pnpm --filter @duoverse/web test:e2e",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "pnpm --filter @duoverse/server db:migrate",
+    "db:seed": "pnpm --filter @duoverse/server db:seed",
+    "db:reset": "pnpm --filter @duoverse/server db:reset",
+    "setup": "pnpm install && pnpm db:up && pnpm db:migrate && pnpm db:seed"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
+  }
+}

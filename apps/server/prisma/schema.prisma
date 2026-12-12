@@ -1,0 +1,404 @@
+// DUOVERSE data model. See ARCHITECTURE.md §Data model for the rationale
+// and the mapping with the entities listed in the product specification.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Users & auth ───────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile       UserProfile?
+  avatar        Avatar?
+  preferences   UserPreferences?
+  privacy       PrivacySettings?
+  authSessions  AuthSession[]
+  memberships   DuoMembership[]
+  invitations   DuoInvitation[]   @relation("inviter")
+  participants  GameParticipant[]
+  notifications Notification[]
+  messages      Message[]
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  userId    String
+  /// sha256 of the opaque token stored in the httpOnly cookie (the raw token is never stored)
+  tokenHash String   @unique
+  userAgent String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserProfile {
+  userId String  @id
+  bio    String  @default("")
+  /// Individual progression (level is derived from xp, see engine levelFromXp)
+  xp     Int     @default(0)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Avatar {
+  userId    String @id
+  /// Emoji/glyph used as avatar face in the MVP renderer
+  glyph     String @default("🦊")
+  color     String @default("#7c5cff")
+  accent    String @default("#ff6b5a")
+  frame     String @default("round")
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserPreferences {
+  userId             String  @id
+  locale             String  @default("fr")
+  notifyInvites      Boolean @default(true)
+  notifyTurn         Boolean @default(true)
+  notifyPartnerOnline Boolean @default(false)
+  notifyWorld        Boolean @default(true)
+  /// Quiet hours (0-23, local time of the user). Null = disabled.
+  quietStart         Int?
+  quietEnd           Int?
+  reducedMotion      Boolean @default(false)
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PrivacySettings {
+  userId       String  @id
+  showPresence Boolean @default(true)
+  /// Explicit consent before any personal content is sent to an AI provider (no AI provider in MVP)
+  aiConsent    Boolean @default(false)
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────── Duo ───────────────────────────
+
+enum DuoStatus {
+  ACTIVE
+  DISSOLVED
+}
+
+model Duo {
+  id          String    @id @default(cuid())
+  name        String
+  emblem      String    @default("✦")
+  color       String    @default("#7c5cff")
+  status      DuoStatus @default(ACTIVE)
+  xp          Int       @default(0)
+  createdAt   DateTime  @default(now())
+  dissolvedAt DateTime?
+
+  memberships  DuoMembership[]
+  wallet       Wallet?
+  inventory    InventoryItem[]
+  world        DuoWorld?
+  placements   WorldPlacement[]
+  projects     WorldProject[]
+  sessions     GameSession[]
+  messages     Message[]
+  achievements DuoAchievement[]
+  legacy       LegacyEntry[]
+  rewardGrants RewardGrant[]
+}
+
+model DuoMembership {
+  id       String    @id @default(cuid())
+  duoId    String
+  userId   String
+  /// Only one active membership per user (partial unique index in migration)
+  active   Boolean   @default(true)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  duo      Duo       @relation(fields: [duoId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, active])
+  @@index([duoId])
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model DuoInvitation {
+  id           String           @id @default(cuid())
+  code         String           @unique
+  inviterId    String
+  status       InvitationStatus @default(PENDING)
+  createdAt    DateTime         @default(now())
+  expiresAt    DateTime
+  acceptedById String?
+  acceptedAt   DateTime?
+  inviter      User             @relation("inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+
+  @@index([inviterId, status])
+}
+
+// ─────────────────────────── Games ───────────────────────────
+
+/// Catalog entry, synced from engine manifests at server start.
+/// GameVersion / GameMode from the spec live in `manifest` (JSON) and in GameSession.gameVersion/mode.
+model Game {
+  id        String   @id
+  version   String
+  manifest  Json
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+
+  sessions GameSession[]
+}
+
+enum SessionStatus {
+  LOBBY
+  ACTIVE
+  PAUSED
+  FINISHED
+  CANCELLED
+}
+
+model GameSession {
+  id             String        @id @default(cuid())
+  gameId         String
+  gameVersion    String
+  duoId          String
+  mode           String
+  status         SessionStatus @default(LOBBY)
+  config         Json
+  seed           Int
+  hostId         String
+  createdAt      DateTime      @default(now())
+  startedAt      DateTime?
+  endedAt        DateTime?
+  lastActivityAt DateTime      @default(now())
+  rematchOfId    String?
+
+  game         Game              @relation(fields: [gameId], references: [id])
+  duo          Duo               @relation(fields: [duoId], references: [id], onDelete: Cascade)
+  participants GameParticipant[]
+  state        GameState?
+  actions      GameAction[]
+  result       GameResult?
+
+  @@index([duoId, status])
+  @@index([status, lastActivityAt])
+}
+
+model GameParticipant {
+  id        String      @id @default(cuid())
+  sessionId String
+  /// Null once the user deleted their account (history kept anonymized)
+  userId    String?
+  seat      Int
+  role      String?
+  ready     Boolean     @default(false)
+  joinedAt  DateTime    @default(now())
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, userId])
+  @@unique([sessionId, seat])
+  @@index([userId])
+}
+
+/// Authoritative, full (unfiltered) game state. Never sent as-is to clients.
+model GameState {
+  sessionId String      @id
+  state     Json
+  version   Int         @default(0)
+  updatedAt DateTime    @updatedAt
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+/// Append-only action log. (sessionId, clientActionId) makes actions idempotent.
+model GameAction {
+  id             String      @id @default(cuid())
+  sessionId      String
+  userId         String?
+  clientActionId String
+  seq            Int
+  payload        Json
+  createdAt      DateTime    @default(now())
+  session        GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, clientActionId])
+  @@index([sessionId, seq])
+}
+
+model GameResult {
+  id        String      @id @default(cuid())
+  sessionId String      @unique
+  gameId    String
+  duoId     String
+  outcome   Json
+  winnerId  String?
+  success   Boolean?
+  createdAt DateTime    @default(now())
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([duoId, gameId, createdAt])
+}
+
+// ─────────────────────────── Economy & progression ───────────────────────────
+
+/// Idempotency ledger: one row per granted reward. The unique key makes a second grant fail.
+model RewardGrant {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  duoId          String
+  sessionId      String?
+  payload        Json
+  createdAt      DateTime @default(now())
+  duo            Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+}
+
+/// Shared DuoCoins wallet.
+model Wallet {
+  duoId        String                @id
+  coins        Int                   @default(0)
+  updatedAt    DateTime              @updatedAt
+  duo          Duo                   @relation(fields: [duoId], references: [id], onDelete: Cascade)
+  transactions CurrencyTransaction[]
+}
+
+model CurrencyTransaction {
+  id             String   @id @default(cuid())
+  walletId       String
+  amount         Int
+  reason         String
+  userId         String?
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+  wallet         Wallet   @relation(fields: [walletId], references: [duoId], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+}
+
+/// Shared duo inventory (materials and unplaced items). "Inventory" from the spec = all rows of a duo.
+model InventoryItem {
+  id       String @id @default(cuid())
+  duoId    String
+  itemId   String
+  quantity Int    @default(0)
+  duo      Duo    @relation(fields: [duoId], references: [id], onDelete: Cascade)
+
+  @@unique([duoId, itemId])
+}
+
+model Achievement {
+  id          String           @id
+  name        String
+  description String
+  glyph       String
+  duos        DuoAchievement[]
+}
+
+model DuoAchievement {
+  id            String      @id @default(cuid())
+  duoId         String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  duo           Duo         @relation(fields: [duoId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([duoId, achievementId])
+}
+
+/// Duo Legacy: shared timeline of memorable moments.
+model LegacyEntry {
+  id        String   @id @default(cuid())
+  duoId     String
+  kind      String
+  title     String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+  duo       Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+
+  @@index([duoId, createdAt])
+}
+
+// ─────────────────────────── Duo World ───────────────────────────
+
+model DuoWorld {
+  duoId     String   @id
+  name      String   @default("Notre île")
+  style     String   @default("lagoon")
+  /// Incremented on each change, used by clients to ignore stale updates
+  version   Int      @default(0)
+  updatedAt DateTime @updatedAt
+  duo       Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+}
+
+/// A building, decoration or nature element placed on the island (WorldBuilding + WorldDecoration).
+model WorldPlacement {
+  id         String   @id @default(cuid())
+  duoId      String
+  itemId     String
+  x          Int
+  y          Int
+  placedById String?
+  createdAt  DateTime @default(now())
+  duo        Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+
+  @@index([duoId])
+}
+
+/// Joint construction project: needs a contribution from both members before being built.
+model WorldProject {
+  id            String   @id @default(cuid())
+  duoId         String
+  itemId        String
+  x             Int
+  y             Int
+  /// userIds who contributed
+  contributors  String[]
+  createdAt     DateTime @default(now())
+  duo           Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+
+  @@unique([duoId, itemId])
+}
+
+// ─────────────────────────── Social ───────────────────────────
+
+model Message {
+  id        String   @id @default(cuid())
+  duoId     String
+  senderId  String?
+  body      String
+  kind      String   @default("text")
+  createdAt DateTime @default(now())
+  duo       Duo      @relation(fields: [duoId], references: [id], onDelete: Cascade)
+  sender    User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([duoId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}

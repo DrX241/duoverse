@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+coverage
+.env
+.env.local
+*.log
+playwright-report
+test-results
+.turbo
+next-env.d.ts
+.next-e2e
+
+# Local deploy credentials (never commit)
+.deploy.env

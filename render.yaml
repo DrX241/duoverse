@@ -1,0 +1,25 @@
+# Render Blueprint — API + realtime server on the FREE plan.
+# Render: New > Blueprint > pick this GitHub repo. Secrets marked sync:false are asked at creation.
+services:
+  - type: web
+    name: duoverse-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Supabase "Session pooler" connection string
+        sync: false
+      - key: WEB_ORIGIN # e.g. https://duoverse.vercel.app
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: LOG_LEVEL
+        value: info

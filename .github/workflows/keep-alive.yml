@@ -1,0 +1,17 @@
+# Keeps the free Render server awake (it sleeps after 15 min without traffic)
+# and keeps the free Supabase database active (paused after 7 days without activity).
+# Requires the repository variable API_URL (Settings > Secrets and variables > Actions > Variables),
+# e.g. https://duoverse-api.onrender.com
+# Unlimited minutes on PUBLIC repos. On a private repo this uses ~1 500 of the 2 000 free minutes/month:
+# prefer a free external pinger (cron-job.org) in that case and delete this file.
+name: keep-alive
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${{ vars.API_URL }}/api/health"

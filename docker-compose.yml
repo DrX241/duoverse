@@ -1,0 +1,54 @@
+# Local development & self-hosting.
+#   pnpm db:up                 -> only PostgreSQL (dev: run server/web with pnpm dev)
+#   docker compose --profile app up --build   -> full stack (postgres + server + web)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: duoverse
+      POSTGRES_PASSWORD: duoverse
+      POSTGRES_DB: duoverse
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duoverse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  server:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://duoverse:duoverse@postgres:5432/duoverse
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-please-32chars}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      PORT: 4000
+      NODE_ENV: production
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_INTERNAL_URL: http://server:4000
+    environment:
+      API_INTERNAL_URL: http://server:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
