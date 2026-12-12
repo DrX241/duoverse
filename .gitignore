@@ -13,3 +13,7 @@ next-env.d.ts
 
 # Local deploy credentials (never commit)
 .deploy.env
+.vercel
+
+.vercel
+.env*
