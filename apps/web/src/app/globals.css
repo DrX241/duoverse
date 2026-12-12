@@ -1,31 +1,35 @@
 @import "tailwindcss";
 
-/* DUOVERSE design tokens — "two signals".
-   Seat A = ion (violet), seat B = ember (coral), shared/coop = tide (blue). */
+/* DUOVERSE design tokens — flat, light, two players.
+   Seat A = ion (blue disc), seat B = ember (orange square). No borders, shadows,
+   gradients or blur: blocks are separated by colour and space only.
+   Token names are kept from the first version so every screen picks the new
+   palette up; "abyss" is now the light ground, "panel" the white surface. */
 @theme {
-  --color-abyss: #0d0b24;
-  --color-abyss-2: #120f2e;
-  --color-panel: #17143a;
-  --color-panel-2: #1f1b4a;
-  --color-line: #2c2766;
-  --color-ink: #ece9ff;
-  --color-muted: #9d97c9;
-  --color-faint: #6c66a0;
-  --color-ion: #8b6cff;
-  --color-ember: #ff7a5c;
-  --color-tide: #4cc2ff;
-  --color-gold: #f5b942;
-  --color-ok: #4fe0a5;
-  --color-danger: #ff5470;
+  --color-abyss: #eef0f5;
+  --color-abyss-2: #e3e6ee;
+  --color-panel: #ffffff;
+  --color-panel-2: #f4f5f9;
+  --color-line: #e3e6ee;
+  --color-ink: #15151c;
+  --color-muted: #5b5e6e;
+  --color-faint: #656979;
+  --color-ion: #2f4bff;
+  --color-ember: #ff6b2c;
+  --color-ember-ink: #b83d0b;
+  --color-tide: #15151c;
+  --color-gold: #8f6200;
+  --color-ok: #0e8a43;
+  --color-danger: #d0213b;
 
-  --font-display: var(--font-unbounded), ui-sans-serif, system-ui;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui;
 
-  --radius-panel: 1.25rem;
+  --radius-panel: 1.75rem;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -37,41 +41,32 @@ body {
 }
 
 body {
-  background-image:
-    radial-gradient(60rem 30rem at 0% -10%, rgb(139 108 255 / 0.12), transparent 60%),
-    radial-gradient(50rem 30rem at 110% 0%, rgb(255 122 92 / 0.08), transparent 60%);
-  background-attachment: fixed;
   min-height: 100dvh;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-tide);
+  outline: 3px solid var(--color-ion);
   outline-offset: 2px;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }
 
+/* Display type: Archivo at its widest. */
 .font-display {
   font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-/* The duo seam: the one signature element (home hero, lobby). */
-@keyframes orbit-a {
-  0%, 100% { transform: translateX(0) }
-  50% { transform: translateX(6px) }
-}
-@keyframes orbit-b {
-  0%, 100% { transform: translateX(0) }
-  50% { transform: translateX(-6px) }
-}
-.orb-a { animation: orbit-a 5s ease-in-out infinite; }
-.orb-b { animation: orbit-b 5s ease-in-out infinite; }
-
 @keyframes pop {
-  from { transform: scale(0.94); opacity: 0 }
+  from { transform: scale(0.96); opacity: 0 }
   to { transform: scale(1); opacity: 1 }
 }
-.pop { animation: pop 180ms ease-out; }
+.pop { animation: pop 160ms ease-out; }
+
+/* Pressed feedback on touch: the only motion on ordinary controls. */
+.press { transition: transform 90ms ease-out; }
+.press:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -71,7 +71,7 @@ export function ChatPanel({ compact }: { compact?: boolean }) {
             <div key={m.id} className={clsx("flex flex-col", mine ? "items-end" : "items-start")}>
               <p className={clsx("max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] break-words whitespace-pre-wrap", mine ? "rounded-br-md bg-ion/25" : "rounded-bl-md bg-ember/15")}>{m.body}</p>
               <span className="mt-0.5 text-[11px] text-faint">
-                {mine ? "Moi" : (names[m.senderId] ?? "Ancien membre")} · {new Date(m.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                {mine ? "Moi" : (names[m.senderId] ?? "Ancien membre")}, {new Date(m.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
           );
@@ -95,7 +95,7 @@ export function ChatPanel({ compact }: { compact?: boolean }) {
           }}
           maxLength={1000}
           placeholder="Écrire à ton duo…"
-          className="h-11 flex-1 rounded-full border border-line bg-abyss-2 px-4 text-ink outline-none focus:border-tide"
+          className="h-12 flex-1 rounded-full bg-abyss-2 px-4 text-ink outline-none focus:bg-panel focus:ring-2 focus:ring-ion"
         />
         <Button type="submit" disabled={!body.trim()}>
           Envoyer

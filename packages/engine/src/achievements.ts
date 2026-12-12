@@ -15,9 +15,9 @@ export interface DuoStatsSnapshot {
   revenges: number;
   /** Detective cases solved. */
   casesSolved: number;
-  /** Blind & Guide successes with zero lives lost. */
+  /** Guide-moi successes with zero lives lost. */
   perfectGuides: number;
-  /** Hidden Orders wins. */
+  /** Ordres secrets wins. */
   strategyWins: number;
   /** Buildings placed in the world. */
   buildings: number;
@@ -35,11 +35,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: "first-game", name: "Premier pas", description: "Terminer votre première partie ensemble.", glyph: "🎮", check: (s) => s.gamesPlayed >= 1 },
   { id: "telepathic-duo", name: "Duo télépathique", description: "Réussir 3 parties coopératives d'affilée.", glyph: "🧠", check: (s) => s.coopStreak >= 3 },
   { id: "chaos-kings", name: "Rois du chaos", description: "Disputer 10 duels compétitifs.", glyph: "🌀", check: (s) => s.versusGames >= 10 },
-  { id: "time-masters", name: "Maîtres du temps", description: "Réussir Blind & Guide sans perdre une vie.", glyph: "⏱️", check: (s) => s.perfectGuides >= 1 },
-  { id: "strategy-geniuses", name: "Génies de la stratégie", description: "Remporter 5 parties de Hidden Orders.", glyph: "♟️", check: (s) => s.strategyWins >= 5 },
+  { id: "time-masters", name: "Maîtres du temps", description: "Réussir Guide-moi sans perdre une vie.", glyph: "⏱️", check: (s) => s.perfectGuides >= 1 },
+  { id: "strategy-geniuses", name: "Génies de la stratégie", description: "Remporter 5 parties d'Ordres secrets.", glyph: "♟️", check: (s) => s.strategyWins >= 5 },
   { id: "impossible-architects", name: "Architectes de l'impossible", description: "Construire 5 bâtiments sur votre île.", glyph: "🏗️", check: (s) => s.buildings >= 5 },
   { id: "revenge-experts", name: "Experts de la revanche", description: "Prendre 3 revanches victorieuses.", glyph: "🔁", check: (s) => s.revenges >= 3 },
-  { id: "legendary-detectives", name: "Détectives légendaires", description: "Résoudre une enquête de Detective Agency.", glyph: "🕵️", check: (s) => s.casesSolved >= 1 },
+  { id: "legendary-detectives", name: "Détectives légendaires", description: "Résoudre une enquête d'Enquête à deux.", glyph: "🕵️", check: (s) => s.casesSolved >= 1 },
   { id: "invincible-duo", name: "Duo invincible", description: "Terminer au moins une partie de chacun des jeux disponibles.", glyph: "💎", check: (s) => s.distinctGames >= 4 },
 ];
 

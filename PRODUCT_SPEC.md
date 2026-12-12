@@ -11,7 +11,7 @@ DUOVERSE is a video-game platform for two, not a quiz app. It serves couples who
 ✅
 - Each user has their own account, avatar, stats and progression.
 - Pairing works by link, QR code or code, and both partners consent.
-- The duo space holds the duo's name and emblem, shared level and XP, shared DuoCoins, history, trophies, coop and versus stats, shared inventory, shared world, private chat, invitations and ongoing games.
+- The duo space holds the duo's name and emblem, shared level and XP, shared étincelles (DuoCoins), history, trophies, coop and versus stats, shared inventory, shared world, private chat, invitations and ongoing games.
 - Dissociation is available, along with account deletion and data export. The rules for shared items are in ARCHITECTURE §6.
 
 ⏳ Same-device local mode.
@@ -20,10 +20,10 @@ DUOVERSE is a video-game platform for two, not a quiz app. It serves couples who
 
 | Mode | Status |
 |---|---|
-| 1 vs 1 | ✅ Color Clash, Hidden Orders |
-| 2 vs environment | ✅ Blind & Guide, Detective Agency |
+| 1 vs 1 | ✅ Choc des couleurs, Ordres secrets |
+| 2 vs environment | ✅ Guide-moi, Enquête à deux |
 | Realtime | ✅ |
-| Asynchronous | ✅ Hidden Orders, Detective Agency |
+| Asynchronous | ✅ Ordres secrets, Enquête à deux |
 | 2 vs 2, tournaments | ⏳ Phase 3 (the architecture is ready: modes are part of the manifest) |
 | Solo training | ⏳ |
 
@@ -33,13 +33,13 @@ Each game sheet shows its duration, difficulty, mode and start requirements.
 
 | Universe | Game | Status |
 |---|---|---|
-| Paradox | **Blind & Guide** | ✅ seeded maze, walker sees radius 2, guide sees everything and places pings, shifting walls, patrolling sentinels, crystals, 3 lives |
+| Paradox | **Guide-moi** | ✅ seeded maze, walker sees radius 2, guide sees everything and places pings, shifting walls, patrolling sentinels, crystals, 3 lives |
 | Paradox | Time Breakers, The Other Side, Escape Protocol, One Body Two Minds | ⏳ |
-| Love Wars | **Hidden Orders** | ✅ 7×7 grid, 3 units each, secret simultaneous orders, bump, dodge and defend rules, relic scoring, replay |
+| Love Wars | **Ordres secrets** | ✅ 7×7 grid, 3 units each, secret simultaneous orders, bump, dodge and defend rules, relic scoring, replay |
 | Love Wars | Two Kingdoms, Market Madness, Territory, Reverse Chess | ⏳ |
-| Duo Arena | **Color Clash** | ✅ realtime painting duel, bombs and freezes, half-time Wildcard |
+| Duo Arena | **Choc des couleurs** | ✅ realtime painting duel, bombs and freezes, half-time Joker |
 | Duo Arena | other mini-games, Duo Olympics | ⏳ |
-| Secret Life | **Detective Agency**, case "L'affaire du phare de Kerbrume" | ✅ 2 chapters, separate dossiers per role, shared board, 2 shares per player, both players must agree on an answer, hints, epilogue |
+| Secret Life | **Enquête à deux**, case "L'affaire du phare de Kerbrume" | ✅ 2 chapters, separate dossiers per role, shared board, 2 shares per player, both players must agree on an answer, hints, epilogue |
 | Secret Life | Undercover, The Mole, Parallel Lives, Mystery Box | ⏳ Real-life missions will always be optional and safe, with no mandatory geolocation, and must never encourage surveillance of the partner. |
 
 ## §9 Duo World
@@ -63,14 +63,14 @@ Nothing punishes inactivity.
 | Rivalry Meter (wins, draws, revenges, streak) | ✅ |
 | Duo Legacy (timeline) | ✅ |
 | Game Roulette (time × mood) | ✅ |
-| Wildcard | 🟡 Color Clash |
+| Joker | 🟡 Choc des couleurs |
 | Duo Fusion, Portal Events, Surprise Mode, Create Your Own Game | ⏳ |
 
 ## §11 Progression & economy
 
 ✅
 - Three progressions: individual XP and level, duo XP and level, and competitive stats (rivalry and records). A ranked ladder comes in Phase 3.
-- Shared DuoCoins and four materials (one per universe).
+- Shared étincelles (DuoCoins) and four materials (one per universe).
 - 9 original trophies.
 
 There are no purchases, no pay-to-win and no paid random rewards.
@@ -89,7 +89,7 @@ Visual identity: deep indigo with violet, blue and coral; no heart or pink clich
 
 ## §13 AI
 
-⏳ No AI in the MVP, by design. The competitive and coop rules are deterministic, and the Detective Agency case is hand-written. AI integration and its safeguards are planned for Phase 2 (see the roadmap).
+⏳ No AI in the MVP, by design. The competitive and coop rules are deterministic, and the Enquête à deux case is hand-written. AI integration and its safeguards are planned for Phase 2 (see the roadmap).
 
 ## §17 Notifications & presence
 

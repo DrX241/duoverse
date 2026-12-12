@@ -4,64 +4,76 @@ import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
 import type { GameManifest } from "@duoverse/engine";
-import { CATEGORY_LABELS, UNIVERSES } from "@/games/registry";
-import { Chip, ErrorBox, Loading, NotYet } from "@/components/ui";
-import { GameArt } from "@/components/GameArt";
+import { COVERS } from "@/games/meta";
+import { ErrorBox, Loading, NotYet } from "@/components/ui";
+import { GameRoulette } from "@/components/GameRoulette";
 
 type CatalogGame = GameManifest & { progress: { played: number; best: number; wins: number } };
-const FILTERS = Object.keys(CATEGORY_LABELS);
+const FILTERS = [
+  { id: null, label: "Tous" },
+  { id: "coop", label: "Ensemble" },
+  { id: "versus", label: "L'un contre l'autre" },
+] as const;
+const PLANNED = ["Briseurs de temps", "Protocole d'évasion", "Deux royaumes", "Territoire", "Cuisine folle", "Dessine et devine", "Infiltré", "Boîte mystère"];
 
 export default function Catalog() {
   const { data, error, isLoading, mutate } = useSWR<{ games: CatalogGame[] }>("/api/games");
   const [filter, setFilter] = useState<string | null>(null);
   if (isLoading) return <Loading />;
   if (error) return <ErrorBox message={error.message} onRetry={() => mutate()} />;
-  const games = (data?.games ?? []).filter((g) => !filter || g.categories.includes(filter as never));
+  const games = (data?.games ?? []).filter((g) => !filter || (filter === "coop" ? g.relation === "coop" : g.relation !== "coop"));
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold">Jouer</h1>
-        <p className="mt-1 text-muted">Quatre jeux disponibles aujourd'hui, un par univers. D'autres arrivent.</p>
-      </div>
+    <div className="mx-auto flex max-w-xl flex-col gap-4">
+      <h1 className="font-display px-1 pt-2 text-[2.5rem] leading-none">Jeux</h1>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Filtres">
-        <button onClick={() => setFilter(null)} aria-pressed={!filter} className={clsx("shrink-0 rounded-full border px-3.5 py-1.5 text-sm", !filter ? "border-tide bg-tide/10" : "border-line text-muted")}>
-          Tous
-        </button>
         {FILTERS.map((f) => (
-          <button key={f} onClick={() => setFilter(f === filter ? null : f)} aria-pressed={filter === f} className={clsx("shrink-0 rounded-full border px-3.5 py-1.5 text-sm", filter === f ? "border-tide bg-tide/10" : "border-line text-muted")}>
-            {CATEGORY_LABELS[f]}
+          <button
+            key={f.label}
+            onClick={() => setFilter(f.id)}
+            aria-pressed={filter === f.id}
+            className={clsx("press h-10 shrink-0 rounded-full px-4 text-sm font-bold", filter === f.id ? "bg-ink text-white" : "bg-panel text-ink")}
+          >
+            {f.label}
           </button>
         ))}
       </div>
-      {games.length === 0 && <p className="text-muted">Aucun jeu ne correspond à ce filtre pour le moment.</p>}
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {games.map((g) => (
-          <li key={g.id}>
-            <Link href={`/play/${g.id}`} className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-panel/80 hover:border-muted">
-              <GameArt game={g} />
-              <div className="flex flex-1 flex-col gap-2 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-xs text-muted">{UNIVERSES[g.universe].name}</p>
-                    <h2 className="font-display text-lg font-semibold">{g.name}</h2>
-                  </div>
-                  <Chip tone={g.relation === "coop" ? "tide" : "ember"}>{g.relation === "coop" ? "Ensemble" : "L'un contre l'autre"}</Chip>
-                </div>
-                <p className="text-sm text-muted">{g.tagline}</p>
-                <p className="mt-auto pt-2 text-xs text-faint">
-                  {g.durationMinutes[0]}–{g.durationMinutes[1]} min • {g.timing === "realtime" ? "En direct" : "À votre rythme"} • {g.progress.played} partie{g.progress.played > 1 ? "s" : ""} jouée{g.progress.played > 1 ? "s" : ""}
-                </p>
-              </div>
-            </Link>
-          </li>
-        ))}
+      <ul className="flex flex-col gap-3">
+        {games.map((g) => {
+          const c = COVERS[g.id] ?? { bg: "#15151c", fg: "#ffffff", icon: "" };
+          return (
+            <li key={g.id}>
+              <Link href={`/play/${g.id}`} className="press flex min-h-[7.5rem] items-center justify-between gap-3 rounded-[var(--radius-panel)] px-5 py-5" style={{ background: c.bg, color: c.fg }}>
+                <span className="flex min-w-0 flex-col gap-1.5">
+                  <span className="font-display text-[1.45rem] leading-[1.05]">{g.name}</span>
+                  <span className="text-sm leading-snug opacity-90">
+                    {g.relation === "coop" ? "Ensemble" : "Face à face"}, {g.timing === "realtime" ? "en direct" : "à votre rythme"}, {g.durationMinutes[0]} à {g.durationMinutes[1]} min
+                  </span>
+                  {g.progress.played > 0 && (
+                    <span className="text-sm leading-snug opacity-90">
+                      {g.progress.played} partie{g.progress.played > 1 ? "s" : ""} jouée{g.progress.played > 1 ? "s" : ""}
+                    </span>
+                  )}
+                </span>
+                <svg width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+                  <path d={c.icon} />
+                </svg>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-      <section className="rounded-2xl border border-dashed border-line p-5">
-        <h2 className="font-semibold">Dans les prochaines versions</h2>
-        <p className="mt-1 text-sm text-muted">Ces jeux sont conçus mais pas encore jouables.</p>
+
+      <section className="rounded-[var(--radius-panel)] bg-panel p-5">
+        <h2 className="mb-3 text-lg font-extrabold">Pas d'idée ?</h2>
+        <GameRoulette />
+      </section>
+
+      <section className="rounded-[var(--radius-panel)] bg-panel p-5">
+        <h2 className="text-lg font-extrabold">Prochains jeux</h2>
+        <p className="mt-1 text-sm text-muted">Ils sont prévus, pas encore jouables.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {["Time Breakers", "Escape Protocol", "Two Kingdoms", "Territory", "Crazy Kitchen", "Draw & Guess", "Undercover", "Mystery Box"].map((n) => (
+          {PLANNED.map((n) => (
             <NotYet key={n}>{n}</NotYet>
           ))}
         </div>
@@ -69,4 +81,3 @@ export default function Catalog() {
     </div>
   );
 }
-

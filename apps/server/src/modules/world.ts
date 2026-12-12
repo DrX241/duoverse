@@ -39,7 +39,7 @@ async function loadWorld(ctx: AppContext, duoId: string) {
 async function pay(tx: Tx, duoId: string, item: WorldCatalogItem, userId: string, key: string) {
   if (item.cost.coins > 0) {
     const r = await tx.wallet.updateMany({ where: { duoId, coins: { gte: item.cost.coins } }, data: { coins: { decrement: item.cost.coins } } });
-    if (r.count !== 1) throw conflict("Pas assez de DuoCoins.", "INSUFFICIENT_FUNDS");
+    if (r.count !== 1) throw conflict("Pas assez d’étincelles.", "INSUFFICIENT_FUNDS");
     await tx.currencyTransaction.create({ data: { walletId: duoId, amount: -item.cost.coins, reason: `Construction : ${item.name}`, userId, idempotencyKey: key } });
   }
   for (const [mat, qty] of Object.entries(item.cost.materials ?? {})) {

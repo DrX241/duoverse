@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { ACHIEVEMENTS, levelFromXp, ServerEvents } from "@duoverse/engine";
+import { ACHIEVEMENTS, levelFromXp, ServerEvents, computeDayStreak } from "@duoverse/engine";
 import { rooms, type AppContext } from "../context";
 import { badRequest, conflict, forbidden, notFound } from "../lib/errors";
 import { invitationCode } from "../lib/crypto";
@@ -54,11 +54,15 @@ export function duoRoutes(app: FastifyInstance, ctx: AppContext) {
       });
       return { duo: null, pendingInvitation: pending ? { code: pending.code, expiresAt: pending.expiresAt } : null };
     }
-    const [wallet, inventory, achievements, legacy] = await Promise.all([
+    const [wallet, inventory, achievements, legacy, finished] = await Promise.all([
       ctx.prisma.wallet.findUnique({ where: { duoId: duo.id } }),
       ctx.prisma.inventoryItem.findMany({ where: { duoId: duo.id } }),
       ctx.prisma.duoAchievement.findMany({ where: { duoId: duo.id }, orderBy: { unlockedAt: "desc" } }),
       ctx.prisma.legacyEntry.findMany({ where: { duoId: duo.id }, orderBy: { createdAt: "desc" }, take: 30 }),
+      ctx.prisma.gameSession.findMany({
+        where: { duoId: duo.id, status: "FINISHED", endedAt: { not: null } },
+        select: { endedAt: true },
+      }),
     ]);
     return {
       duo: {
@@ -83,6 +87,10 @@ export function duoRoutes(app: FastifyInstance, ctx: AppContext) {
         })),
         achievements: achievements.map((a) => ({ ...ACHIEVEMENTS.find((d) => d.id === a.achievementId), id: a.achievementId, unlockedAt: a.unlockedAt })),
         legacy,
+        streak: computeDayStreak(
+          finished.map((f) => f.endedAt!),
+          new Date(),
+        ),
       },
     };
   });

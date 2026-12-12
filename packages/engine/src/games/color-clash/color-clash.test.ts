@@ -19,7 +19,7 @@ function run(s: CCState, fromMs: number, toMs: number, step = 140) {
   return { s, now };
 }
 
-describe("Color Clash", () => {
+describe("Choc des couleurs", () => {
   it("starts with each player owning their spawn cell and a countdown", () => {
     const s = setup();
     expect(ccScores(s)).toEqual([1, 1]);

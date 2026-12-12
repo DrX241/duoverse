@@ -1,4 +1,5 @@
 "use client";
+import type { DayStreak } from "@duoverse/engine";
 import useSWR from "swr";
 import { fetcher } from "./api";
 
@@ -49,6 +50,7 @@ export interface DuoDTO {
   members: DuoMember[];
   achievements: { id: string; name: string; description: string; glyph: string; unlockedAt: string }[];
   legacy: { id: string; kind: string; title: string; detail: string; createdAt: string }[];
+  streak: DayStreak;
 }
 
 export function useMe() {

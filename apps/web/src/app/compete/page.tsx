@@ -40,7 +40,7 @@ export default function Compete() {
         <SectionTitle>Rivalry Meter</SectionTitle>
         {total === 0 ? (
           <EmptyState glyph="⚔️" title="Pas encore de duel">
-            Lancez une partie de Color Clash ou de Hidden Orders pour démarrer le compteur.
+            Lancez une partie de Choc des couleurs ou de Ordres secrets pour démarrer le compteur.
           </EmptyState>
         ) : (
           <>
@@ -71,7 +71,7 @@ export default function Compete() {
               </div>
               <div className="rounded-xl bg-abyss-2 p-3">
                 <dt className="text-muted">Série en cours</dt>
-                <dd className="font-display text-xl font-semibold">{streakName ? `${data.rivalry.currentStreak.count} • ${streakName}` : "—"}</dd>
+                <dd className="font-display text-xl font-semibold">{streakName ? `${data.rivalry.currentStreak.count}, ${streakName}` : "—"}</dd>
               </div>
               <div className="rounded-xl bg-abyss-2 p-3">
                 <dt className="text-muted">Missions coop réussies</dt>
@@ -94,8 +94,8 @@ export default function Compete() {
               <li key={gameId} className="rounded-xl bg-abyss-2 p-3">
                 <p className="font-semibold">{getGame(gameId)?.manifest.name ?? gameId}</p>
                 <p className="text-sm text-muted">
-                  {g.played} partie(s) • meilleur score {g.best}
-                  {g.coopSuccess > 0 && ` • ${g.coopSuccess} réussite(s)`}
+                  {g.played} partie(s), meilleur score {g.best}
+                  {g.coopSuccess > 0 && `, ${g.coopSuccess} réussite(s)`}
                 </p>
               </li>
             ))}
@@ -123,7 +123,7 @@ export default function Compete() {
         )}
       </Panel>
 
-      <section className="rounded-2xl border border-dashed border-line p-5">
+      <section className="rounded-[var(--radius-panel)] bg-panel p-5">
         <h2 className="font-semibold">Affronter d'autres duos</h2>
         <p className="mt-1 text-sm text-muted">Le matchmaking 2 contre 2, les tournois, les saisons et les classements sont prévus pour la phase 3. Ils ne sont pas encore disponibles.</p>
         <div className="mt-3 flex flex-wrap gap-2">

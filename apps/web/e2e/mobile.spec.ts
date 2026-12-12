@@ -2,8 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { newUser, openLobby, pair } from "./helpers";
 
 async function noHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  const { overflow, wide } = await page.evaluate(() => {
+    const W = document.documentElement.clientWidth;
+    const wide = [...document.querySelectorAll("body *")]
+      .filter((e) => e.getBoundingClientRect().right > W + 1)
+      .slice(0, 5)
+      .map((e) => `${e.tagName}.${String(e.className).slice(0, 80)} right=${Math.round(e.getBoundingClientRect().right)}`);
+    return { overflow: document.documentElement.scrollWidth - W, wide };
+  });
+  expect(overflow, `elements past the right edge: ${wide.join(" | ")}`).toBeLessThanOrEqual(1);
 }
 
 test("smartphone: navigation, layouts and touch controls", async ({ browser }) => {
@@ -16,14 +23,15 @@ test("smartphone: navigation, layouts and touch controls", async ({ browser }) =
     await expect(a.getByRole("navigation", { name: "Navigation principale" }).last()).toBeVisible();
     await noHorizontalScroll(a);
   }
-  await openLobby(a, "color-clash", "En direct à deux");
+  await openLobby(a, "color-clash", "Jouer en direct");
   await B.page.goto("/");
-  await B.page.getByRole("link", { name: /t'invite à Color Clash/ }).click();
+  await B.page.getByRole("link", { name: /t'invite à Choc des couleurs/ }).click();
   await a.getByRole("button", { name: "Je suis prêt·e" }).click();
   await B.page.getByRole("button", { name: "Je suis prêt·e" }).click();
   await expect(a.getByRole("button", { name: "Abandonner" })).toBeVisible({ timeout: 15_000 });
   await noHorizontalScroll(a);
   await a.waitForTimeout(3500);
+  await a.screenshot({ path: test.info().outputPath("color-clash-phone.png"), fullPage: true });
   await a.getByRole("button", { name: /bas/i }).first().tap();
   await a.getByRole("button", { name: "Abandonner" }).tap();
   await a.getByRole("dialog").getByRole("button", { name: "Abandonner" }).tap();

@@ -126,7 +126,7 @@ function Lobby({ session, manifest, myId }: { session: SessionApi; manifest: Gam
                     </p>
                     <p className="text-xs text-muted">
                       {mem.connected ? "Dans le salon" : "Absent·e"}
-                      {mem.role && ` • ${manifest.roles.find((r) => r.id === mem.role)?.name ?? mem.role}`}
+                      {mem.role && `, ${manifest.roles.find((r) => r.id === mem.role)?.name ?? mem.role}`}
                     </p>
                   </div>
                   <Chip tone={mem.ready ? "ok" : "default"}>{mem.ready ? "Prêt·e" : "Pas prêt·e"}</Chip>
@@ -147,11 +147,11 @@ function Lobby({ session, manifest, myId }: { session: SessionApi; manifest: Gam
                         role="radio"
                         aria-checked={mine}
                         onClick={() => !mine && session.setRole(r.id)}
-                        className={clsx("rounded-2xl border p-4 text-left transition-colors", mine ? "border-tide bg-tide/10" : "border-line hover:border-muted")}
+                        className={clsx("press rounded-2xl p-4 text-left transition-colors", mine ? "bg-ink text-white" : "bg-abyss")}
                       >
-                        <p className="font-semibold">{r.name}</p>
-                        <p className="mt-1 text-sm text-muted">{r.description}</p>
-                        <p className="mt-2 text-xs text-faint">{holder ? (holder.userId === myId ? "Ton rôle" : `Rôle de ${holder.displayName}`) : "Libre"}</p>
+                        <p className="font-extrabold">{r.name}</p>
+                        <p className="mt-1 text-sm opacity-80">{r.description}</p>
+                        <p className="mt-2 text-xs font-bold opacity-80">{holder ? (holder.userId === myId ? "Ton rôle" : `Rôle de ${holder.displayName}`) : "Libre"}</p>
                       </button>
                     );
                   })}
@@ -212,7 +212,7 @@ function InGame({ session, manifest, myId }: { session: SessionApi; manifest: Ga
     <div className="flex flex-col gap-3">
       {!session.connected && <ErrorBox message="Connexion perdue. Reconnexion automatique en cours : la partie reprendra là où elle en était." />}
       {snap.status === "paused" && (
-        <div role="status" className="rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">
+        <div role="status" className="rounded-2xl bg-gold/10 px-4 py-3 text-sm font-bold text-gold">
           {partner?.connected ? "Partie en pause." : `${partner?.displayName} s'est déconnecté·e. La partie reprend automatiquement à son retour (abandon après 60 secondes d'absence).`}
         </div>
       )}
@@ -239,7 +239,7 @@ function InGame({ session, manifest, myId }: { session: SessionApi; manifest: Ga
           <ErrorBox message="Interface de jeu indisponible." />
         )}
         {floating && (
-          <span key={floating.at} className="pop pointer-events-none absolute top-2 right-2 rounded-full bg-panel-2 px-3 py-1 text-3xl shadow-xl" aria-live="polite">
+          <span key={floating.at} className="pop pointer-events-none absolute top-2 right-2 rounded-full bg-panel px-3 py-1 text-3xl ring-1 ring-ink/10" aria-live="polite">
             {floating.emoji}
           </span>
         )}
@@ -366,7 +366,7 @@ function Results({ snap, manifest, myId, session }: { snap: Snapshot; manifest: 
               <Chip tone="tide">+{r.duoXp} XP de duo</Chip>
             </li>
             <li>
-              <Chip tone="gold">+{r.duoCoins} DuoCoins</Chip>
+              <Chip tone="gold">+{r.duoCoins} étincelles</Chip>
             </li>
             {r.material.amount > 0 && (
               <li>

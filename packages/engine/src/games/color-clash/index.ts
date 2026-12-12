@@ -4,9 +4,9 @@ import { clone } from "../../sdk/util";
 import type { ActionContext, GameDefinition, GameEvent, Outcome, PlayerId, SetupContext } from "../../sdk/types";
 
 /**
- * COLOR CLASH — Duo Arena. Realtime, versus, ~2 minutes.
+ * CHOC DES COULEURS — Duo Arena. Realtime, versus, ~2 minutes.
  * Each player drives a painter on a grid: every cell entered takes your color.
- * Power-ups (bomb, freeze) spawn on a seeded schedule; at half-time a Wildcard
+ * Power-ups (bomb, freeze) spawn on a seeded schedule; at half-time a Joker
  * changes a rule for everyone. Most cells at the end wins.
  */
 
@@ -15,6 +15,7 @@ export const COLOR_CLASH_ID = "color-clash";
 export type Dir = "up" | "down" | "left" | "right";
 export type PowerKind = "bomb" | "freeze";
 export type WildcardKind = "turbo" | "mirror" | "swap-sides";
+const JOKER_LABELS: Record<WildcardKind, string> = { turbo: "Turbo", mirror: "Miroir", "swap-sides": "Échange" };
 
 export interface CCPlayer {
   id: PlayerId;
@@ -163,16 +164,16 @@ export const colorClash: GameDefinition<CCState, CCAction, CCConfig, CCView> = {
     id: COLOR_CLASH_ID,
     version: "1.0.0",
     universe: "duo-arena",
-    name: "Color Clash",
-    tagline: "Peins plus vite que ton duo.",
+    name: "Choc des couleurs",
+    tagline: "Chaque case traversée prend ta couleur. Le plus de cases gagne.",
     description:
-      "Un duel de vitesse et de placement : chaque case que tu traverses prend ta couleur. Ramasse des bombes de peinture, gèle ton adversaire et survis au Wildcard de mi-temps.",
+      "Un duel de vitesse et de placement : chaque case que tu traverses prend ta couleur. Ramasse des bombes de peinture, gèle ton adversaire et survis au Joker de mi-temps.",
     rules: [
       "Dirige ton pinceau avec les flèches, ZQSD/WASD ou le pad tactile. Il avance tout seul dans la dernière direction choisie.",
       "Chaque case traversée prend ta couleur, même si elle appartenait à ton adversaire.",
       "Tu ne peux pas traverser la case occupée par l'autre joueur.",
       "Bombe : peint un carré 3×3 autour de toi. Gel : ton adversaire est immobilisé 1,6 s.",
-      "À mi-temps, une carte Wildcard modifie une règle : Turbo (vitesse ×2), Miroir (commandes inversées) ou Échange (vous échangez vos positions).",
+      "À mi-temps, une carte Joker modifie une règle : Turbo (vitesse ×2), Miroir (commandes inversées) ou Échange (vous échangez vos positions).",
       "À la fin du chrono, le joueur qui possède le plus de cases gagne.",
     ],
     durationMinutes: [2, 3],
@@ -185,7 +186,7 @@ export const colorClash: GameDefinition<CCState, CCAction, CCConfig, CCView> = {
     roles: [],
     startRequirements: ["Les deux joueurs connectés en même temps", "Connexion stable recommandée"],
     material: "arena_token",
-    accent: "#ff6b5a",
+    accent: "#ff6b2c",
   },
   configSchema: z.object({ durationSec: z.number().int().min(30).max(300) }),
   defaultConfig: { durationSec: 90 },
@@ -193,7 +194,7 @@ export const colorClash: GameDefinition<CCState, CCAction, CCConfig, CCView> = {
   tickMs: TICK_MS,
 
   setup({ seats, seed, config, now }: SetupContext<CCConfig>): CCState {
-    if (seats.length !== 2) throw new Error("Color Clash needs exactly 2 players");
+    if (seats.length !== 2) throw new Error("Choc des couleurs needs exactly 2 players");
     const rng = createRng(seed);
     const kinds: WildcardKind[] = ["turbo", "mirror", "swap-sides"];
     const durationMs = config.durationSec * 1000;
@@ -253,7 +254,7 @@ export const colorClash: GameDefinition<CCState, CCAction, CCConfig, CCView> = {
     if (!s.wildcard.triggered && s.clock >= s.wildcard.at) {
       s.wildcard.triggered = true;
       events.push({ type: "wildcard", payload: { kind: s.wildcard.kind } });
-      s.log.push(`Wildcard : ${s.wildcard.kind}`);
+      s.log.push(`Joker : ${JOKER_LABELS[s.wildcard.kind]}`);
       if (s.wildcard.kind === "swap-sides") {
         const [a, b] = s.players;
         [a.x, b.x] = [b.x, a.x];
@@ -322,7 +323,7 @@ export const colorClash: GameDefinition<CCState, CCAction, CCConfig, CCView> = {
       if (p.bombs > 0) highlights.push(`${p.name} a déclenché ${p.bombs} bombe(s) de peinture`);
       highlights.push(`${p.name} a peint ${p.painted} cases au total`);
     }
-    highlights.push(`Wildcard de mi-temps : ${s.wildcard.kind}`);
+    highlights.push(`Joker de mi-temps : ${JOKER_LABELS[s.wildcard.kind]}`);
     return {
       relation: "versus",
       winnerId,

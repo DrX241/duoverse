@@ -56,7 +56,7 @@ function pathDirs(s: BGState, from: BGPoint, to: BGPoint): BGDir[] {
   return dirs;
 }
 
-describe("Blind & Guide", () => {
+describe("Guide-moi", () => {
   it("assigns roles from seats, with a deterministic fallback", () => {
     const s = setup();
     expect(s.walkerId).toBe("w");

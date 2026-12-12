@@ -8,7 +8,9 @@ export function timeAgo(iso: string | Date): string {
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
-export const SEAT_COLORS = ["#8b6cff", "#ff7a5c"] as const;
+export const SEAT_COLORS = ["#2f4bff", "#ff6b2c"] as const;
+/** Seat A is a disc, seat B a rounded square, everywhere in the app. */
+export const SEAT_SHAPES = ["rounded-full", "rounded-[30%]"] as const;
 
 export function clockText(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 1000));

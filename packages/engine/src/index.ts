@@ -7,6 +7,7 @@ export * from "./world/catalog";
 export * from "./achievements";
 export * from "./protocol";
 export * from "./recommend";
+export * from "./streak";
 export * as ColorClash from "./games/color-clash";
 export * as BlindAndGuide from "./games/blind-and-guide";
 export * as HiddenOrders from "./games/hidden-orders";

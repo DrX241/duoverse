@@ -4,7 +4,7 @@ import type { GameDefinition, GameEvent, Outcome, PlayerId, SetupContext } from 
 import { KERBRUME_CASE, type DACase, type DADocKind, type DADocument, type DAQuestion, type DARole } from "./case-kerbrume";
 
 /**
- * DETECTIVE AGENCY — Secret Life. Turn-based, coop, asymmetric (20–45 min).
+ * ENQUÊTE À DEUX — Secret Life. Turn-based, coop, asymmetric (20–45 min).
  * Two investigators with different dossiers (terrain / analyse) must pool their
  * clues to answer an intermediate question (unlocking chapter 2) and then agree
  * on a final accusation (culprit, motive, decisive evidence).
@@ -250,8 +250,8 @@ export const detectiveAgency: GameDefinition<DAState, DAAction, DAConfig, DAView
     id: DETECTIVE_AGENCY_ID,
     version: "1.0.0",
     universe: "secret-life",
-    name: "Detective Agency",
-    tagline: "Deux dossiers, une seule vérité.",
+    name: "Enquête à deux",
+    tagline: "Chacun a la moitié des indices. Résolvez l'affaire ensemble.",
     description:
       "Une enquête coopérative à deux : l'un·e travaille sur le terrain (témoignages, photos, notes de scène), l'autre épluche les registres (horaires, rapports de labo, relevés). Aucun·e ne peut résoudre l'affaire seul·e : partagez vos indices, mettez-vous d'accord et désignez le ou la coupable.",
     rules: [
@@ -284,7 +284,7 @@ export const detectiveAgency: GameDefinition<DAState, DAAction, DAConfig, DAView
     ],
     startRequirements: ["Deux joueurs", "Chaque joueur choisit un rôle différent (sinon attribution automatique)"],
     material: "clue_fragment",
-    accent: "#f5b942",
+    accent: "#0e8a43",
   },
   configSchema: z.object({ attempts: z.number().int().min(1).max(5) }),
   defaultConfig: { attempts: 3 },
@@ -297,7 +297,7 @@ export const detectiveAgency: GameDefinition<DAState, DAAction, DAConfig, DAView
   ]),
 
   setup({ seats, config }: SetupContext<DAConfig>): DAState {
-    if (seats.length !== 2) throw new Error("Detective Agency needs exactly 2 players");
+    if (seats.length !== 2) throw new Error("Enquête à deux needs exactly 2 players");
     const c = KERBRUME_CASE;
     const roles = assignRoles(seats);
     const questions: Record<string, DAQuestionProgress> = {};

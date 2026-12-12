@@ -51,7 +51,7 @@ function clean(seed = 42, config = hiddenOrders.defaultConfig): HOState {
 
 const unit = (s: HOState, id: string) => s.units.find((u) => u.id === id)!;
 
-describe("Hidden Orders", () => {
+describe("Ordres secrets", () => {
   it("sets up a symmetric board", () => {
     for (const seed of [1, 2, 3, 42, 999]) {
       const s = setup(seed);

@@ -82,7 +82,7 @@ function Onboarding() {
         <section>
           <h1 className="font-display text-2xl font-bold">Votre île vous attend</h1>
           <p className="mt-1 mb-5 text-muted">
-            Chaque partie rapporte des DuoCoins et des matériaux. Dépensez-les ensemble pour construire votre île : maison, jardin, salle des trophées… Certains bâtiments demandent des ressources des quatre univers et la contribution de vous deux.
+            Chaque partie rapporte des étincelles et des matériaux. Dépensez-les ensemble pour construire votre île : maison, jardin, salle des trophées… Certains bâtiments demandent des ressources des quatre univers et la contribution de vous deux.
           </p>
           <Panel className="grid grid-cols-6 gap-1 text-center text-2xl" as="div">
             {["🌊", "🌴", "🏠", "🌷", "🌊", "🌊", "🌊", "🪨", "🌳", "⛲", "🏮", "🌊", "🌊", "🌊", "🔭", "🌲", "🌊", "🌊"].map((g, i) => (
@@ -91,7 +91,7 @@ function Onboarding() {
               </span>
             ))}
           </Panel>
-          <p className="mt-3 text-sm text-faint">Vous commencez avec 150 DuoCoins. Personne n'est pénalisé si vous ne jouez pas tous les jours.</p>
+          <p className="mt-3 text-sm text-faint">Vous commencez avec 150 étincelles. Personne n'est pénalisé si vous ne jouez pas tous les jours.</p>
           <Button className="mt-5" onClick={() => go("first-game")}>
             Continuer
           </Button>
@@ -180,7 +180,7 @@ function FirstGame() {
   return (
     <section>
       <h1 className="font-display text-2xl font-bold">Votre première partie</h1>
-      <p className="mt-1 mb-5 text-muted">On vous conseille Blind & Guide : l'un explore un labyrinthe sans rien voir, l'autre voit toute la carte. Impossible de gagner sans se parler.</p>
+      <p className="mt-1 mb-5 text-muted">On vous conseille Guide-moi : l'un explore un labyrinthe sans rien voir, l'autre voit toute la carte. Impossible de gagner sans se parler.</p>
       <Panel className="flex flex-col gap-3">
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           <li>Connectez-vous en même temps, chacun sur votre appareil.</li>
@@ -190,7 +190,7 @@ function FirstGame() {
         {error && <ErrorBox message={error} />}
         <div className="flex flex-wrap gap-2">
           <Button variant="duo" onClick={start} loading={busy}>
-            Ouvrir un salon Blind & Guide
+            Ouvrir un salon Guide-moi
           </Button>
           <ButtonLink href="/" variant="ghost">
             Plus tard

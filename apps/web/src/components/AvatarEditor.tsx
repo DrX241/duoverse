@@ -79,7 +79,7 @@ export function AvatarEditor({ initial, onSaved, cta = "Enregistrer" }: { initia
               type="button"
               onClick={() => setA({ ...a, frame: f })}
               aria-pressed={a.frame === f}
-              className={clsx("rounded-full border px-4 py-1.5 text-sm", a.frame === f ? "border-tide text-ink" : "border-line text-muted")}
+              className={clsx("press rounded-full px-4 py-2 text-sm font-bold", a.frame === f ? "bg-ink text-white" : "bg-abyss-2 text-ink")}
             >
               {f === "round" ? "Rond" : f === "squircle" ? "Arrondi" : "Hexagone"}
             </button>

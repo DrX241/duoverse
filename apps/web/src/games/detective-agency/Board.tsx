@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { DetectiveAgency } from "@duoverse/engine";
 import { Button, Chip, EmptyState, ErrorBox, Modal, Panel } from "@/components/ui";
-import { SEAT_COLORS, timeAgo } from "@/lib/format";
+import { SEAT_COLORS, SEAT_SHAPES, timeAgo } from "@/lib/format";
 import type { BoardProps } from "../types";
 
 type View = DetectiveAgency.DAView;
@@ -86,10 +86,10 @@ export default function DetectiveBoard(props: BoardProps<View>) {
         </div>
         {view.me && (
           <p className="text-sm">
-            <span className="font-semibold" style={{ color: SEAT_COLORS[view.me.seat] }}>
+            <span className="font-semibold" style={{ color: view.me.seat === 1 ? "var(--color-ember-ink)" : SEAT_COLORS[view.me.seat] }}>
               {view.me.roleName}
             </span>{" "}
-            <span className="text-muted">— {ROLE_HOLDS[view.me.role]}</span>
+            <span className="text-muted">{ROLE_HOLDS[view.me.role]}</span>
             {partner && (
               <span className="block text-xs text-faint">
                 {partner.name} est {partner.roleName.toLowerCase()} et voit d'autres pièces que toi.
@@ -120,7 +120,7 @@ export default function DetectiveBoard(props: BoardProps<View>) {
       {view.finished && <FinishedSummary view={view} />}
 
       {/* ───────── Tabs (mobile) ───────── */}
-      <div role="tablist" aria-label="Sections de l'enquête" className="flex gap-1 rounded-full border border-line bg-abyss-2 p-1 lg:hidden" onKeyDown={onTabKey}>
+      <div role="tablist" aria-label="Sections de l'enquête" className="flex gap-1 rounded-full bg-panel p-1 lg:hidden" onKeyDown={onTabKey}>
         {TABS.map((t) => {
           const badge = t.id === "questions" ? waitingOnMe : t.id === "board" ? view.board.notes.length + view.board.shared.length : 0;
           return (
@@ -139,7 +139,7 @@ export default function DetectiveBoard(props: BoardProps<View>) {
               )}
             >
               <span className="truncate">{t.label}</span>
-              {badge > 0 && <span className="rounded-full bg-tide/20 px-1.5 text-[11px] text-[#9edcff]">{badge}</span>}
+              {badge > 0 && <span className="rounded-full bg-tide/20 px-1.5 text-[11px] text-ion">{badge}</span>}
             </button>
           );
         })}
@@ -177,9 +177,9 @@ export default function DetectiveBoard(props: BoardProps<View>) {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-xl border border-line bg-abyss-2 px-2 py-2">
+    <div className="rounded-2xl bg-abyss px-3 py-2">
       <dt className="text-[11px] text-muted">{label}</dt>
-      <dd className="font-display text-base font-semibold tabular-nums">{value}</dd>
+      <dd className="font-display text-base tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -208,15 +208,15 @@ function Dossier({ view, readOnly, onShare }: { view: View; readOnly: boolean; o
               onClick={() => setOpenId(d.id)}
               aria-current={d.id === openId ? "true" : undefined}
               className={clsx(
-                "flex w-full items-start gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors",
-                d.id === openId ? "border-tide/60 bg-tide/10" : "border-line bg-panel/60 hover:border-muted",
+                "press flex w-full items-start gap-2 rounded-2xl px-3 py-2.5 text-left text-sm transition-colors",
+                d.id === openId ? "bg-ion/15" : "bg-abyss",
               )}
             >
-              <span aria-hidden className="text-base leading-5">{KIND[d.kind].icon}</span>
+              
               <span className="min-w-0 flex-1">
                 <span className="block font-medium leading-5">{d.title}</span>
                 <span className="text-xs text-muted">
-                  {KIND[d.kind].label} · chapitre {d.chapter}
+                  {KIND[d.kind].label}, chapitre {d.chapter}
                 </span>
               </span>
               {d.shared && <Chip tone="tide">Partagé</Chip>}
@@ -226,7 +226,7 @@ function Dossier({ view, readOnly, onShare }: { view: View; readOnly: boolean; o
       </ul>
       {view.lockedDocuments > 0 && (
         <p className="text-xs text-faint">
-          🔒 {view.lockedDocuments} document{view.lockedDocuments > 1 ? "s" : ""} se débloquer{view.lockedDocuments > 1 ? "ont" : "a"} au chapitre 2.
+          {view.lockedDocuments} document{view.lockedDocuments > 1 ? "s" : ""} se débloquer{view.lockedDocuments > 1 ? "ont" : "a"} au chapitre 2.
         </p>
       )}
 
@@ -234,13 +234,13 @@ function Dossier({ view, readOnly, onShare }: { view: View; readOnly: boolean; o
         <Panel as="article" className="flex flex-col gap-3">
           <header className="flex flex-col gap-1">
             <p className="text-xs text-muted">
-              <span aria-hidden>{KIND[doc.kind].icon}</span> {KIND[doc.kind].label}
-              {doc.shared && <> · <span className="text-[#9edcff]">sur le tableau commun</span></>}
+              {KIND[doc.kind].label}
+              {doc.shared && <>, <span className="text-ion">sur le tableau commun</span></>}
             </p>
             <h4 className="text-base font-semibold leading-snug">{doc.title}</h4>
           </header>
           <DocBody body={doc.body} />
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2 pt-3">
             {doc.shared ? (
               <Chip tone="tide">Déjà partagé avec ton duo</Chip>
             ) : (
@@ -366,7 +366,7 @@ function SharedBoard({
             rows={3}
             placeholder="Ex. : le phare s'éteint juste après le départ du dernier bateau."
             aria-describedby={`${fieldId}-count`}
-            className="w-full resize-y rounded-xl border border-line bg-abyss-2 px-3 py-2 text-[15px] text-ink outline-none placeholder:text-faint focus:border-tide"
+            className="w-full resize-y rounded-2xl bg-abyss-2 px-4 py-3 text-[15px] text-ink outline-none placeholder:text-faint focus:bg-panel focus:ring-2 focus:ring-ion"
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
                 e.preventDefault();
@@ -395,12 +395,12 @@ function SharedBoard({
             it.type === "note" ? (
               <li
                 key={`n-${it.note.id}`}
-                className="rounded-xl border border-line bg-panel/70 px-3 py-2"
-                style={{ borderLeft: `3px solid ${SEAT_COLORS[seatOf(it.note.authorId)]}` }}
+                className="rounded-2xl bg-abyss px-4 py-3"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                  <span>
-                    {it.note.mine ? "Toi" : it.note.authorName} · {timeAgo(new Date(it.note.at))}
+                  <span className="flex items-center gap-1.5">
+                    <span className={clsx("h-2.5 w-2.5", SEAT_SHAPES[seatOf(it.note.authorId)] ?? "rounded-full")} style={{ background: SEAT_COLORS[seatOf(it.note.authorId)] }} aria-hidden />
+                    {it.note.mine ? "Toi" : it.note.authorName}, {timeAgo(new Date(it.note.at))}
                   </span>
                   {it.note.mine && !readOnly && (
                     <button
@@ -416,15 +416,15 @@ function SharedBoard({
                 <p className="mt-1 whitespace-pre-line break-words text-sm">{it.note.text}</p>
               </li>
             ) : (
-              <li key={`d-${it.shared.document.id}`} className="rounded-xl border border-tide/40 bg-tide/5 px-3 py-2">
+              <li key={`d-${it.shared.document.id}`} className="rounded-2xl bg-ion/10 px-4 py-3">
                 <p className="text-xs text-muted">
-                  <span aria-hidden>{KIND[it.shared.document.kind].icon}</span> Partagé par {it.shared.sharedByName} ·{" "}
+                  Partagé par {it.shared.sharedByName} ·{" "}
                   {timeAgo(new Date(it.shared.at))}
                 </p>
                 <p className="mt-1 text-sm font-semibold">{it.shared.document.title}</p>
                 <button
                   type="button"
-                  className="mt-1 text-xs text-[#9edcff] underline"
+                  className="mt-1 text-xs text-ion underline"
                   aria-expanded={expanded === it.shared.document.id}
                   onClick={() => setExpanded((e) => (e === it.shared.document.id ? null : it.shared.document.id))}
                 >
@@ -480,10 +480,10 @@ function Questions({
             {locked.map((q) => {
               const opt = q.options.find((o) => o.id === q.lockedOptionId);
               return (
-                <li key={q.id} className="rounded-xl border border-line bg-panel/60 px-3 py-2 text-sm">
+                <li key={q.id} className="rounded-2xl bg-abyss px-4 py-3 text-sm">
                   <p className="text-muted">{q.prompt}</p>
                   <p className="mt-1 font-medium">
-                    🔒 {opt?.label ?? (q.result === "exhausted" ? "Tentatives épuisées" : "—")}
+                    Verrouillée : {opt?.label ?? (q.result === "exhausted" ? "Tentatives épuisées" : "—")}
                   </p>
                   {q.result === "exhausted" && <p className="text-xs text-gold">Chapitre 2 débloqué avec pénalité.</p>}
                   {q.result === "correct" && q.stage === "intermediate" && <p className="text-xs text-ok">Bonne réponse : chapitre 2 débloqué.</p>}
@@ -566,9 +566,9 @@ function QuestionCard({
             <label
               key={o.id}
               className={clsx(
-                "flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tide",
+                "press flex cursor-pointer items-start gap-3 rounded-2xl px-4 py-3 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-ion",
                 rejected && "cursor-not-allowed opacity-50 line-through",
-                choice === o.id ? "border-tide bg-tide/10" : "border-line bg-abyss-2 hover:border-muted",
+                choice === o.id ? "bg-ion/15 ring-2 ring-ion ring-inset" : "bg-abyss",
               )}
             >
               <input
@@ -623,7 +623,7 @@ function QuestionCard({
         )}
       </div>
       {q.disagreement && (
-        <p role="status" className="rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-gold">
+        <p role="status" className="rounded-2xl bg-gold/10 px-4 py-2.5 text-sm font-bold text-gold">
           Vous n'êtes pas d'accord : discutez-en dans le chat.
         </p>
       )}
@@ -633,7 +633,7 @@ function QuestionCard({
       </p>
 
       {(q.hints.length > 0 || q.hintsTotal > 0) && (
-        <div className="flex flex-col gap-2 border-t border-line pt-3">
+        <div className="flex flex-col gap-2 pt-3">
           {q.hints.length > 0 && (
             <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
               {q.hints.map((h, i) => (
@@ -643,7 +643,7 @@ function QuestionCard({
           )}
           {!readOnly && q.hints.length < q.hintsTotal && (
             <Button size="sm" variant="secondary" className="self-start" onClick={onHint}>
-              Demander un indice ({q.hints.length}/{q.hintsTotal}) · −{HINT_COST} pts
+              Demander un indice ({q.hints.length}/{q.hintsTotal}), −{HINT_COST} pts
             </Button>
           )}
         </div>
@@ -676,7 +676,7 @@ function FinishedSummary({ view }: { view: View }) {
             const right = q.options.find((o) => o.id === q.correctOptionId)?.label;
             const ok = q.lockedOptionId !== null && q.lockedOptionId === q.correctOptionId;
             return (
-              <li key={q.id} className="rounded-xl border border-line bg-abyss-2 px-3 py-2 text-sm">
+              <li key={q.id} className="rounded-2xl bg-abyss px-4 py-3 text-sm">
                 <p className="text-muted">{q.prompt}</p>
                 <p className="mt-1">
                   <span className={ok ? "text-ok" : "text-danger"}>{ok ? "✓" : "✗"}</span> Votre réponse : {mine ?? "aucune"}

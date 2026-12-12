@@ -7,6 +7,7 @@ import { clockText } from "@/lib/format";
 import type { BoardProps } from "../types";
 import { DPad, useDirectionKeys, useSwipe, type Dir } from "./DPad";
 import { ActionError, BoardOverlays, Toasts, useEventToasts } from "./shared";
+import { CrystalGlyph, ExitGlyph, SentinelGlyph } from "../glyphs";
 
 type View = BlindAndGuide.BGView;
 type WalkerView = BlindAndGuide.BGWalkerView;
@@ -15,8 +16,8 @@ type PingKind = BlindAndGuide.BGPingKind;
 
 const PING_META: Record<PingKind, { label: string; glyph: string; ring: string; bg: string }> = {
   go: { label: "Par ici", glyph: "➤", ring: "ring-tide", bg: "bg-tide/35" },
-  danger: { label: "Danger", glyph: "⚠", ring: "ring-danger", bg: "bg-danger/35" },
-  crystal: { label: "Cristal", glyph: "💎", ring: "ring-gold", bg: "bg-gold/30" },
+  danger: { label: "Danger", glyph: "!", ring: "ring-danger", bg: "bg-danger/35" },
+  crystal: { label: "Cristal", glyph: "◆", ring: "ring-ion", bg: "bg-ion/25" },
 };
 
 /** Client-side throttle for held keys only (the server enforces its own cooldown). */
@@ -85,11 +86,11 @@ function buildCells(view: View): CellInfo[] {
 }
 
 const TERRAIN_CLASS: Record<Terrain, string> = {
-  fog: "bg-[#07061a]",
-  floor: "bg-panel-2",
-  wall: "bg-[#3a3480] shadow-[inset_0_-3px_0_rgb(0_0_0/.35)]",
-  "shift-open": "bg-panel-2 outline-2 -outline-offset-4 outline-dashed outline-tide/60",
-  "shift-closed": "bg-[repeating-linear-gradient(45deg,rgb(76_194_255/.45)_0_4px,rgb(58_52_128)_4px_9px)]",
+  fog: "bg-ink",
+  floor: "bg-panel",
+  wall: "bg-[#9aa0b4]",
+  "shift-open": "bg-panel outline-2 -outline-offset-4 outline-dashed outline-ink/40",
+  "shift-closed": "bg-[#c5c9d6] outline-2 -outline-offset-4 outline-dashed outline-ink/50",
 };
 
 function describeCell(c: CellInfo, x: number, y: number) {
@@ -137,23 +138,17 @@ const CellContent = memo(function CellContent(c: CellInfo) {
         </span>
       )}
       {c.exit && (
-        <span className={clsx("relative text-[min(4vw,22px)] leading-none", !c.exitOpen && "opacity-45 grayscale")} aria-hidden>
-          🚪
-        </span>
+        <ExitGlyph open={c.exitOpen} className="relative text-[min(4.6vw,24px)]" />
       )}
       {c.crystal && (
-        <span className="relative text-[min(3.8vw,20px)] leading-none" aria-hidden>
-          💎
-        </span>
+        <CrystalGlyph className="relative text-[min(4.4vw,22px)]" />
       )}
       {c.sentinel && (
-        <span className="relative grid h-[80%] w-[80%] place-items-center rounded-full bg-danger/30 text-[min(3.8vw,20px)] leading-none ring-1 ring-danger" aria-hidden>
-          👁
-        </span>
+        <SentinelGlyph className="relative text-[min(4.6vw,24px)]" />
       )}
       {c.walker && (
         <span
-          className="absolute inset-[14%] rounded-full border-2 border-white bg-tide shadow-[0_0_0_2px_var(--color-abyss),0_0_16px_var(--color-tide)]"
+          className="absolute inset-[14%] grid place-items-center rounded-full bg-ink ring-[3px] ring-white"
           aria-hidden
         />
       )}
@@ -190,18 +185,18 @@ function Hud({ view }: { view: View }) {
   const maxLives = Math.max(3, view.lives);
   const remaining = view.durationMs - Math.max(0, view.clock);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-panel/70 px-3 py-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-panel px-4 py-2.5">
       <Chip tone="tide">{view.role === "walker" ? "Explorateur" : "Guide"}</Chip>
       <div className="flex items-center gap-1.5" aria-label={`Vies : ${view.lives} sur ${maxLives}`} role="img">
         <span className="text-xs text-faint">Vies</span>
         {Array.from({ length: maxLives }, (_, i) => (
-          <span key={i} className={clsx("text-base leading-none", i < view.lives ? "text-tide" : "text-line")} aria-hidden>
+          <span key={i} className={clsx("text-base leading-none", i < view.lives ? "text-ember" : "text-abyss-2")} aria-hidden>
             ◆
           </span>
         ))}
       </div>
       <div className="flex items-center gap-1.5" aria-label={`Cristaux : ${view.crystalsCollected} sur ${view.crystalsTotal}`}>
-        <span aria-hidden>💎</span>
+        <CrystalGlyph className="inline align-[-2px]" />
         <span className="font-display text-sm tabular-nums">
           {view.crystalsCollected}/{view.crystalsTotal}
         </span>
@@ -240,7 +235,7 @@ function GridFrame({
       <div
         {...rest}
         aria-label={label}
-        className={clsx("relative grid w-full gap-px overflow-hidden rounded-2xl border border-line bg-abyss p-px select-none", className)}
+        className={clsx("relative grid w-full gap-[2px] overflow-hidden rounded-[1.25rem] bg-abyss-2 p-[2px] select-none", className)}
         style={{ gridTemplateColumns: `repeat(${view.w}, minmax(0, 1fr))`, aspectRatio: `${view.w} / ${view.h}` }}
       >
         {children}
@@ -279,13 +274,13 @@ function WalkerBoard({ view, sendAction, isPaused, toasts }: SubProps<WalkerView
         {...swipe}
       >
         {cells.map((c, i) => (
-          <div key={i} className={clsx("relative grid place-items-center", TERRAIN_CLASS[c.terrain], c.terrain === "fog" && c.ping && "bg-[#0d0b2e]")}>
+          <div key={i} className={clsx("relative grid place-items-center", TERRAIN_CLASS[c.terrain], c.terrain === "fog" && c.ping && "bg-[#2a2a36]")}>
             <CellContent {...c} />
           </div>
         ))}
       </GridFrame>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex max-w-[15rem] flex-col gap-1.5 text-sm text-muted">
+      <div className="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
+        <div className="flex max-w-[18rem] flex-col gap-1.5 text-sm text-muted">
           <span>Flèches, ZQSD ou WASD. Sur mobile : glisse sur le plateau ou utilise le pad.</span>
           <PingLegend />
         </div>
@@ -327,7 +322,7 @@ function GuideBoard({ view, sendAction, isPaused, toasts }: SubProps<GuideView>)
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="radiogroup" aria-label="Type de repère" className="inline-flex rounded-full border border-line bg-panel-2 p-1">
+        <div role="radiogroup" aria-label="Type de repère" className="inline-flex rounded-full bg-panel p-1">
           {(Object.keys(PING_META) as PingKind[]).map((k) => (
             <button
               key={k}
@@ -337,7 +332,7 @@ function GuideBoard({ view, sendAction, isPaused, toasts }: SubProps<GuideView>)
               onClick={() => setKind(k)}
               className={clsx(
                 "flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors",
-                kind === k ? "bg-ink text-abyss" : "text-muted hover:text-ink",
+                kind === k ? "bg-ink text-white" : "text-muted hover:text-ink",
               )}
             >
               <span aria-hidden>{PING_META[k].glyph}</span>
@@ -391,14 +386,14 @@ function GuideBoard({ view, sendAction, isPaused, toasts }: SubProps<GuideView>)
 
       <div className="flex flex-col gap-1.5 text-sm text-muted">
         <p className="flex flex-wrap items-center gap-x-2">
-          <span className="inline-block h-3.5 w-3.5 rounded-sm bg-[repeating-linear-gradient(45deg,rgb(76_194_255/.6)_0_3px,rgb(58_52_128)_3px_6px)]" aria-hidden />
+          <span className="inline-block h-3.5 w-3.5 rounded-sm bg-[#c5c9d6] outline-2 -outline-offset-2 outline-dashed outline-ink/50" aria-hidden />
           Murs mouvants
           {view.clock >= 0 && toShift > 0 && (
-            <span className={clsx(toShift <= 1500 ? "font-semibold text-tide" : "text-faint")}>· bascule dans {Math.ceil(toShift / 1000)} s</span>
+            <span className={clsx(toShift <= 1500 ? "font-bold text-ink" : "text-faint")}>, bascule dans {Math.ceil(toShift / 1000)} s</span>
           )}
         </p>
         <p>
-          <span aria-hidden>👁</span> Sentinelles · <span aria-hidden>💎</span> Cristaux · <span aria-hidden>🚪</span> Sortie ·{" "}
+          <SentinelGlyph className="inline align-[-2px]" /> Sentinelles, <CrystalGlyph className="inline align-[-2px]" /> cristaux, <ExitGlyph className="inline align-[-2px]" /> sortie,{" "}
           <span className="text-ok" aria-hidden>
             ⚑
           </span>{" "}
@@ -429,11 +424,11 @@ function describeEvent(e: GameEvent, isWalker: boolean) {
   const p = e.payload ?? {};
   switch (e.type) {
     case "hit":
-      return { text: "👁 Sentinelle ! Retour au point de contrôle", tone: "danger" as const };
+      return { text: "Sentinelle : retour au point de contrôle", tone: "danger" as const };
     case "crystal":
-      return { text: `💎 Cristal ${String(p.collected ?? "")}/${String(p.total ?? "")}`, tone: "gold" as const };
+      return { text: `Cristal ${String(p.collected ?? "")}/${String(p.total ?? "")}`, tone: "gold" as const };
     case "exitOpen":
-      return { text: "🚪 La sortie est ouverte !", tone: "ok" as const };
+      return { text: "La sortie est ouverte", tone: "ok" as const };
     case "shift":
       return { text: "Les murs mouvants ont bougé", tone: "tide" as const };
     case "ping":

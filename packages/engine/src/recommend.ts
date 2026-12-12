@@ -1,7 +1,7 @@
 import type { GameManifest } from "./sdk/types";
 
 /**
- * Game Roulette (PRODUCT_SPEC §10): deterministic, explainable recommendation
+ * roulette des jeux (PRODUCT_SPEC §10): deterministic, explainable recommendation
  * from the time the duo has and their mood. No AI required.
  */
 export type Mood = "laugh" | "compete" | "think" | "adventure" | "chill";

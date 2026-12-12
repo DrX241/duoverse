@@ -2,7 +2,7 @@ import type { MaterialId } from "../sdk/types";
 
 /**
  * Duo World catalog — what a duo can build or place on its island.
- * Costs are paid from the shared duo wallet (DuoCoins) and shared materials.
+ * Costs are paid from the shared duo wallet (étincelles) and shared materials.
  * Some "project" buildings require materials from several universes, which is
  * how the platform connects universes together (PRODUCT_SPEC §9).
  */
@@ -28,10 +28,10 @@ export interface WorldCatalogItem {
 }
 
 export const MATERIALS: Record<MaterialId, { name: string; source: string; glyph: string }> = {
-  chrono_shard: { name: "Éclat temporel", source: "Paradox", glyph: "⏳" },
-  strategy_seal: { name: "Sceau stratégique", source: "Love Wars", glyph: "🛡️" },
-  arena_token: { name: "Jeton d'arène", source: "Duo Arena", glyph: "🏅" },
-  clue_fragment: { name: "Fragment d'indice", source: "Secret Life", glyph: "🔎" },
+  chrono_shard: { name: "Éclat temporel", source: "Paradoxe", glyph: "⏳" },
+  strategy_seal: { name: "Sceau stratégique", source: "Guerre des cœurs", glyph: "🛡️" },
+  arena_token: { name: "Jeton d'arène", source: "L'Arène", glyph: "🏅" },
+  clue_fragment: { name: "Fragment d'indice", source: "Vie secrète", glyph: "🔎" },
 };
 
 export const WORLD_CATALOG: WorldCatalogItem[] = [

@@ -131,7 +131,7 @@ export default function MePage() {
       <Panel>
         <SectionTitle>Compte</SectionTitle>
         <div className="flex flex-wrap gap-2">
-          <a href="/api/me/export" className="inline-flex h-11 items-center rounded-full border border-line bg-panel-2 px-5 font-semibold">
+          <a href="/api/me/export" className="press inline-flex h-12 items-center rounded-full bg-abyss-2 px-6 font-bold">
             Télécharger mes données
           </a>
           <Button variant="secondary" onClick={logout}>

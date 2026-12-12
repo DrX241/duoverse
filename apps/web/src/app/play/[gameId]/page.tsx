@@ -36,19 +36,19 @@ export default function GameSheet({ params }: { params: Promise<{ gameId: string
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="overflow-hidden rounded-[1.5rem] border border-line">
+      <div className="overflow-hidden rounded-[var(--radius-panel)]">
         <GameArt game={m} tall />
       </div>
       <div>
         <p className="text-sm text-muted">
-          {UNIVERSES[m.universe].name} — {UNIVERSES[m.universe].tagline}
+          Univers {UNIVERSES[m.universe].name}
         </p>
-        <h1 className="font-display text-3xl font-bold">{m.name}</h1>
+        <h1 className="font-display text-3xl">{m.name}</h1>
         <p className="mt-2 max-w-prose text-muted">{m.description}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Chip tone={m.relation === "coop" ? "tide" : "ember"}>{m.relation === "coop" ? "Coopératif" : "Compétitif"}</Chip>
           <Chip>
-            {m.durationMinutes[0]}–{m.durationMinutes[1]} min
+            {m.durationMinutes[0]} à {m.durationMinutes[1]} min
           </Chip>
           <Chip>Difficulté {"●".repeat(m.difficulty)}{"○".repeat(3 - m.difficulty)}</Chip>
           <Chip>2 joueurs</Chip>
@@ -69,8 +69,8 @@ export default function GameSheet({ params }: { params: Promise<{ gameId: string
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-2">
               {playableModes.map((mode) => (
-                <Button key={mode} variant={mode === "duo-realtime" ? "duo" : "secondary"} onClick={() => launch(mode)} loading={busy === mode}>
-                  {MODE_LABELS[mode]}
+                <Button key={mode} size="lg" variant={mode === "duo-realtime" ? "primary" : "secondary"} onClick={() => launch(mode)} loading={busy === mode}>
+                  Jouer {(MODE_LABELS[mode] ?? mode).toLowerCase()}
                 </Button>
               ))}
             </div>

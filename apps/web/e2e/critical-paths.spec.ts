@@ -19,13 +19,13 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   await expect(b.getByRole("heading", { name: /Alice & Bob/ })).toBeVisible();
   await expect(b.getByText("150", { exact: true })).toBeVisible();
 
-  // ── Hidden Orders: asynchronous, secret orders, persistence after closing the app ──
-  const hoUrl = await openLobby(a, "hidden-orders", "À votre rythme");
+  // ── Ordres secrets: asynchronous, secret orders, persistence after closing the app ──
+  const hoUrl = await openLobby(a, "hidden-orders", "Jouer à votre rythme");
   await a.getByRole("button", { name: "Je suis prêt·e" }).click();
   await a.close(); // A "closes the app"
 
   await b.goto("/");
-  await b.getByRole("link", { name: /t'invite à Hidden Orders/ }).click();
+  await b.getByRole("link", { name: /t'invite à Ordres secrets/ }).click();
   await expect(b).toHaveURL(hoUrl);
   await b.getByRole("button", { name: "Je suis prêt·e" }).click();
   await expect(b.getByRole("button", { name: "Envoyer mes ordres secrets" })).toBeVisible();
@@ -45,12 +45,12 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   await a2.getByRole("dialog").getByRole("button", { name: "Abandonner" }).click();
   await expect(a2.getByText("Fin de partie")).toBeVisible();
   await expect(b.getByText("Victoire !")).toBeVisible();
-  await expect(b.getByText(/DuoCoins/).first()).toBeVisible();
+  await expect(b.getByText(/étincelles/).first()).toBeVisible();
 
-  // ── Color Clash: realtime, both connected, countdown, live sync ──
-  await openLobby(a2, "color-clash", "En direct à deux");
+  // ── Choc des couleurs: realtime, both connected, countdown, live sync ──
+  await openLobby(a2, "color-clash", "Jouer en direct");
   await b.goto("/");
-  await b.getByRole("link", { name: /t'invite à Color Clash/ }).click();
+  await b.getByRole("link", { name: /t'invite à Choc des couleurs/ }).click();
   await a2.getByRole("button", { name: "Je suis prêt·e" }).click();
   await b.getByRole("button", { name: "Je suis prêt·e" }).click();
   await expect(a2.getByText("La partie commence")).toBeVisible();
@@ -62,10 +62,10 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   await b.getByRole("dialog").getByRole("button", { name: "Abandonner" }).click();
   await expect(a2.getByText("Victoire !")).toBeVisible();
 
-  // ── Blind & Guide: asymmetric roles, each player only sees what its role allows ──
-  await openLobby(a2, "blind-and-guide", "En direct à deux");
+  // ── Guide-moi: asymmetric roles, each player only sees what its role allows ──
+  await openLobby(a2, "blind-and-guide", "Jouer en direct");
   await b.goto("/");
-  await b.getByRole("link", { name: /t'invite à Blind & Guide/ }).click();
+  await b.getByRole("link", { name: /t'invite à Guide-moi/ }).click();
   await b.getByRole("radio", { name: /Guide/ }).click();
   await a2.getByRole("button", { name: "Je suis prêt·e" }).click();
   await b.getByRole("button", { name: "Je suis prêt·e" }).click();
@@ -75,11 +75,11 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   await a2.getByRole("dialog").getByRole("button", { name: "Abandonner" }).click();
   await expect(b.getByText(/Mission échouée/)).toBeVisible();
 
-  // ── Detective Agency: separate dossiers + shared board ──
-  await openLobby(a2, "detective-agency", "À votre rythme");
+  // ── Enquête à deux: separate dossiers + shared board ──
+  await openLobby(a2, "detective-agency", "Jouer à votre rythme");
   await a2.getByRole("button", { name: "Je suis prêt·e" }).click();
   await b.goto("/");
-  await b.getByRole("link", { name: /t'invite à Detective Agency/ }).click();
+  await b.getByRole("link", { name: /t'invite à Enquête à deux/ }).click();
   await b.getByRole("button", { name: "Je suis prêt·e" }).click();
   await expect(b.getByText(/Phare de Kerbrume/i).first()).toBeVisible();
   const note = `Indice partagé ${Date.now()}`;
@@ -89,7 +89,7 @@ test("two users pair, play the four MVP games and share their world", async ({ b
   await a2.reload();
   await expect(a2.getByRole("list", { name: "Notes et documents partagés" }).getByText(note)).toBeVisible();
 
-  // ── Duo World: DuoCoins spent server-side, world synchronized between both accounts ──
+  // ── Duo World: étincelles spent server-side, world synchronized between both accounts ──
   await a2.goto("/world");
   await b.goto("/world");
   await a2.getByRole("button", { name: "Placer" }).first().click();
@@ -104,7 +104,7 @@ test("a non-member cannot open a duo session", async ({ browser }) => {
   const A = await newUser(browser, "Alice");
   const B = await newUser(browser, "Bob");
   await pair(A.page, B.page);
-  const url = await openLobby(A.page, "color-clash", "En direct à deux");
+  const url = await openLobby(A.page, "color-clash", "Jouer en direct");
   const E = await newUser(browser, "Eve");
   await E.page.goto(url);
   await expect(E.page.getByText(/ne participes pas/)).toBeVisible();

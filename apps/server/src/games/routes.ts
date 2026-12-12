@@ -52,7 +52,7 @@ export function gameRoutes(app: FastifyInstance, ctx: AppContext) {
     return { games: listManifests().map((m) => ({ ...m, progress: progress[m.id] ?? { played: 0, best: 0, wins: 0 } })) };
   });
 
-  /** Game Roulette. */
+  /** roulette des jeux. */
   app.get<{ Querystring: { minutes?: string; mood?: string } }>("/api/games/roulette", async (req) => {
     const userId = requireUser(req);
     const duo = await getActiveDuo(ctx, userId);

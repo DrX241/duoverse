@@ -102,7 +102,7 @@ export default function WorldPage() {
           <p className="text-sm text-muted">Synchronisée en direct avec ton duo. Niveau de duo {data.duoLevel}.</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
-          <Chip tone="gold">{data.coins} DuoCoins</Chip>
+          <Chip tone="gold">{data.coins} étincelles</Chip>
           {(Object.keys(MATERIALS) as MaterialId[]).map((m) => (
             <Chip key={m}>
               {MATERIALS[m].glyph} {data.inventory[m] ?? 0} <span className="sr-only">{MATERIALS[m].name}</span>
@@ -163,7 +163,7 @@ export default function WorldPage() {
                     Déplacer
                   </Button>
                   <Button size="sm" variant="danger" loading={busy} onClick={() => run(() => api(`/api/world/placements/${selected.id}`, { method: "DELETE" }))}>
-                    Ranger (+{Math.floor(selectedItem.cost.coins / 2)} DuoCoins)
+                    Ranger (+{Math.floor(selectedItem.cost.coins / 2)} étincelles)
                   </Button>
                 </>
               )}
@@ -206,9 +206,9 @@ export default function WorldPage() {
                       </p>
                       <p className="text-xs text-muted">{item.description}</p>
                       <p className="mt-1 text-xs text-faint">
-                        {item.cost.coins} DuoCoins
+                        {item.cost.coins} étincelles
                         {Object.entries(item.cost.materials ?? {}).map(([m, q]) => ` + ${q} ${MATERIALS[m as MaterialId].glyph}`)}
-                        {locked && ` • niveau ${item.minDuoLevel} requis`}
+                        {locked && `, niveau ${item.minDuoLevel} requis`}
                       </p>
                       {project && <p className="mt-1 text-xs text-tide">{project.contributors.includes(me?.user.id ?? "") ? "Tu as contribué. En attente de ton duo." : "Ton duo a lancé ce projet : contribue pour le construire !"}</p>}
                     </div>

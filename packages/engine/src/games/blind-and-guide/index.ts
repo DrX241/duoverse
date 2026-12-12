@@ -4,7 +4,7 @@ import { clone } from "../../sdk/util";
 import type { ActionContext, GameDefinition, GameEvent, Outcome, PlayerId, SetupContext } from "../../sdk/types";
 
 /**
- * BLIND & GUIDE — Paradox. Realtime, coop, ~5 minutes.
+ * GUIDE-MOI — Paradox. Realtime, coop, ~5 minutes.
  * The Walker explores a seeded maze but only sees a small radius around them.
  * The Guide sees the whole map (sentinels, crystals, shifting walls) but cannot
  * move: they can only place pings. Collect every crystal, then reach the exit.
@@ -344,8 +344,8 @@ export const blindAndGuide: GameDefinition<BGState, BGAction, BGConfig, BGView> 
     id: BLIND_AND_GUIDE_ID,
     version: "1.0.0",
     universe: "paradox",
-    name: "Blind & Guide",
-    tagline: "L'un voit tout, l'autre avance.",
+    name: "Guide-moi",
+    tagline: "L'un se déplace sans voir la carte, l'autre la voit et le guide.",
     description:
       "L'Explorateur avance dans un labyrinthe plongé dans le noir et ne voit que deux cases autour de lui. Le Guide voit tout le plan : sentinelles, cristaux, murs mouvants. Ensemble, récupérez les cristaux temporels et atteignez la sortie avant la fin du chrono.",
     rules: [
@@ -377,7 +377,7 @@ export const blindAndGuide: GameDefinition<BGState, BGAction, BGConfig, BGView> 
     ],
     startRequirements: ["Les deux joueurs connectés en même temps", "Un Explorateur et un Guide", "Communication recommandée (vocal ou chat)"],
     material: "chrono_shard",
-    accent: "#7c5cff",
+    accent: "#2f4bff",
   },
   configSchema: z.object({
     durationSec: z.number().int().min(60).max(900),
@@ -398,7 +398,7 @@ export const blindAndGuide: GameDefinition<BGState, BGAction, BGConfig, BGView> 
   tickMs: TICK_MS,
 
   setup({ seats, seed, config, now }: SetupContext<BGConfig>): BGState {
-    if (seats.length !== 2) throw new Error("Blind & Guide needs exactly 2 players");
+    if (seats.length !== 2) throw new Error("Guide-moi needs exactly 2 players");
     const sorted = [...seats].sort((a, b) => a.seat - b.seat);
     const rolesOk =
       sorted.some((p) => p.role === "walker") && sorted.some((p) => p.role === "guide") && sorted[0].role !== sorted[1].role;

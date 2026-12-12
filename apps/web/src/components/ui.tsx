@@ -7,11 +7,11 @@ import type { AvatarDTO } from "@/lib/hooks";
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "duo";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ion text-white hover:bg-[#9a7fff] shadow-[0_6px_24px_-8px_rgb(139_108_255/.8)]",
-  duo: "text-white bg-[linear-gradient(100deg,var(--color-ion),var(--color-tide)_50%,var(--color-ember))] shadow-[0_8px_30px_-10px_rgb(76_194_255/.7)]",
-  secondary: "bg-panel-2 text-ink border border-line hover:border-muted",
-  ghost: "text-muted hover:text-ink hover:bg-panel-2",
-  danger: "bg-danger/15 text-danger border border-danger/40 hover:bg-danger/25",
+  primary: "bg-ink text-white hover:bg-[#2a2a36]",
+  duo: "bg-ion text-white hover:bg-[#2440e6]",
+  secondary: "bg-abyss-2 text-ink hover:bg-[#d8dbe5]",
+  ghost: "text-muted hover:text-ink hover:bg-abyss-2",
+  danger: "bg-danger/10 text-danger hover:bg-danger/20",
 };
 
 export function Button({
@@ -27,10 +27,10 @@ export function Button({
       {...rest}
       disabled={rest.disabled || loading}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "press inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         size === "sm" && "h-8 px-3 text-sm",
-        size === "md" && "h-11 px-5 text-[15px]",
-        size === "lg" && "h-14 px-7 text-base",
+        size === "md" && "h-12 px-6 text-[15px]",
+        size === "lg" && "h-14 px-7 text-[17px]",
         variants[variant],
         className,
       )}
@@ -43,20 +43,20 @@ export function Button({
 
 export function ButtonLink({ href, variant = "primary", className, children }: { href: string; variant?: Variant; className?: string; children: ReactNode }) {
   return (
-    <Link href={href} className={clsx("inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors", variants[variant], className)}>
+    <Link href={href} className={clsx("press inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold transition-colors", variants[variant], className)}>
       {children}
     </Link>
   );
 }
 
 export function Panel({ className, children, as: As = "section" }: { className?: string; children: ReactNode; as?: "section" | "div" | "article" }) {
-  return <As className={clsx("rounded-[var(--radius-panel)] border border-line bg-panel/80 p-4 sm:p-5", className)}>{children}</As>;
+  return <As className={clsx("rounded-[var(--radius-panel)] bg-panel p-5", className)}>{children}</As>;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-lg font-semibold">{children}</h2>
+      <h2 className="text-lg font-extrabold">{children}</h2>
       {action}
     </div>
   );
@@ -64,15 +64,15 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 
 export function Chip({ children, tone = "default", className }: { children: ReactNode; tone?: "default" | "ion" | "ember" | "tide" | "gold" | "ok" | "danger"; className?: string }) {
   const tones = {
-    default: "bg-panel-2 text-muted border-line",
-    ion: "bg-ion/15 text-[#b9a8ff] border-ion/40",
-    ember: "bg-ember/15 text-[#ffab97] border-ember/40",
-    tide: "bg-tide/15 text-[#9edcff] border-tide/40",
-    gold: "bg-gold/15 text-gold border-gold/40",
-    ok: "bg-ok/15 text-ok border-ok/40",
-    danger: "bg-danger/15 text-danger border-danger/40",
+    default: "bg-abyss-2 text-muted",
+    ion: "bg-ion/10 text-ion",
+    ember: "bg-ember/15 text-ember-ink",
+    tide: "bg-ink text-white",
+    gold: "bg-gold/10 text-gold",
+    ok: "bg-ok/10 text-ok",
+    danger: "bg-danger/10 text-danger",
   };
-  return <span className={clsx("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium", tones[tone], className)}>{children}</span>;
+  return <span className={clsx("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold", tones[tone], className)}>{children}</span>;
 }
 
 export function Avatar({ avatar, size = 40, ring, online }: { avatar?: Partial<AvatarDTO> | null; size?: number; ring?: string; online?: boolean | null }) {
@@ -82,8 +82,8 @@ export function Avatar({ avatar, size = 40, ring, online }: { avatar?: Partial<A
       <span
         className={clsx("grid h-full w-full place-items-center", shape)}
         style={{
-          background: `radial-gradient(circle at 30% 25%, ${avatar?.accent ?? "#ff7a5c"}, ${avatar?.color ?? "#8b6cff"} 70%)`,
-          boxShadow: ring ? `0 0 0 2px var(--color-abyss), 0 0 0 4px ${ring}` : undefined,
+          background: avatar?.color ?? "var(--color-ion)",
+          boxShadow: ring ? `0 0 0 3px var(--color-panel), 0 0 0 6px ${ring}` : undefined,
           fontSize: size * 0.5,
         }}
         aria-hidden
@@ -92,7 +92,7 @@ export function Avatar({ avatar, size = 40, ring, online }: { avatar?: Partial<A
       </span>
       {online !== undefined && online !== null && (
         <span
-          className={clsx("absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-abyss", online ? "bg-ok" : "bg-faint")}
+          className={clsx("absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-panel", online ? "bg-ok" : "bg-faint")}
           title={online ? "En ligne" : "Hors ligne"}
         />
       )}
@@ -103,7 +103,7 @@ export function Avatar({ avatar, size = 40, ring, online }: { avatar?: Partial<A
 export function Progress({ value, max, color = "var(--color-tide)", label }: { value: number; max: number; color?: string; label?: string }) {
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
-    <div role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label} className="h-2 w-full overflow-hidden rounded-full bg-abyss-2">
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-label={label} className="h-2.5 w-full overflow-hidden rounded-full bg-abyss-2">
       <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, background: color }} />
     </div>
   );
@@ -123,7 +123,7 @@ export function Loading({ label = "Chargement…" }: { label?: string }) {
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-[#ffb3c0]">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
       <span>{message}</span>
       {onRetry && (
         <Button size="sm" variant="secondary" onClick={onRetry}>
@@ -134,12 +134,9 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   );
 }
 
-export function EmptyState({ glyph, title, children, action }: { glyph: string; title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({ title, children, action }: { glyph?: string; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2 rounded-2xl border border-dashed border-line px-5 py-6">
-      <span className="text-3xl" aria-hidden>
-        {glyph}
-      </span>
+    <div className="flex flex-col items-start gap-2 rounded-2xl bg-panel-2 px-5 py-6">
       <p className="font-semibold">{title}</p>
       {children && <p className="max-w-prose text-sm text-muted">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -150,12 +147,12 @@ export function EmptyState({ glyph, title, children, action }: { glyph: string; 
 export function Field({ label, hint, error, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium">{label}</span>
+      <span className="font-bold">{label}</span>
       <input
         {...rest}
         className={clsx(
-          "h-12 rounded-xl border bg-abyss-2 px-4 text-base text-ink outline-none placeholder:text-faint focus:border-tide",
-          error ? "border-danger" : "border-line",
+          "h-14 rounded-2xl bg-abyss-2 px-4 text-base text-ink outline-none placeholder:text-faint focus:bg-panel focus:ring-2 focus:ring-ion",
+          error && "ring-2 ring-danger",
           rest.className,
         )}
       />
@@ -176,11 +173,11 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-line bg-panel p-0 text-ink backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[28px] bg-panel p-0 text-ink backdrop:bg-ink/50"
     >
-      <div className="flex items-center justify-between border-b border-line px-5 py-4">
-        <h2 className="font-display text-base font-semibold">{title}</h2>
-        <button onClick={onClose} className="rounded-full px-2 text-xl text-muted hover:text-ink" aria-label="Fermer">
+      <div className="flex items-center justify-between px-5 pt-5">
+        <h2 className="text-lg font-extrabold">{title}</h2>
+        <button onClick={onClose} className="grid h-11 w-11 place-items-center rounded-full bg-abyss-2 text-xl text-ink" aria-label="Fermer">
           ×
         </button>
       </div>
@@ -192,7 +189,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
 /** Marks features that are designed but not built yet. Never shown as working. */
 export function NotYet({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-faint px-2 py-0.5 text-xs text-faint" title="Fonctionnalité prévue, pas encore disponible">
+    <span className="inline-flex items-center gap-1 rounded-full bg-abyss-2 px-2.5 py-1 text-xs font-medium text-muted" title="Fonctionnalité prévue, pas encore disponible">
       Bientôt : {children}
     </span>
   );

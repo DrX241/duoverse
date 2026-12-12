@@ -73,7 +73,7 @@ function assertNoLeak(s: DAState, pid: string) {
   return view;
 }
 
-describe("Detective Agency", () => {
+describe("Enquête à deux", () => {
   it("exposes a coherent manifest", () => {
     expect(g.manifest.id).toBe(DETECTIVE_AGENCY_ID);
     expect(g.manifest.timing).toBe("turn-based");

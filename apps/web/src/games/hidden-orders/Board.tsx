@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { HiddenOrders } from "@duoverse/engine";
 import { Button, ErrorBox, Panel } from "@/components/ui";
-import { SEAT_COLORS } from "@/lib/format";
+import { SEAT_SHAPES, SEAT_COLORS } from "@/lib/format";
 import type { BoardProps } from "../types";
 
 type View = HiddenOrders.HOView;
@@ -14,7 +14,9 @@ type Kind = HiddenOrders.HOUnitKind;
 type Tool = "move" | "attack" | null;
 
 const STATS = HiddenOrders.UNIT_STATS;
-const GLYPH: Record<Kind, string> = { knight: "♞", archer: "🏹", scout: "🧭" };
+/** Units are drawn as their initial, in the seat colour and shape. */
+const GLYPH: Record<Kind, string> = { knight: "C", archer: "A", scout: "É" };
+const onSeat = (seat: number) => (seat === 1 ? "var(--color-ink)" : "#fff");
 const ORDER_LABEL: Record<Order["kind"], string> = {
   move: "Déplacer",
   attack: "Attaquer",
@@ -246,8 +248,8 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
           {[0, 1].map((seat) => {
             const p = view.players.find((pl) => pl.seat === seat);
             return (
-              <li key={seat} className="flex items-center gap-3 rounded-2xl border border-line bg-abyss-2 px-3 py-2">
-                <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: seatColor(seat) }} aria-hidden />
+              <li key={seat} className="flex items-center gap-3 rounded-2xl bg-abyss px-3 py-2.5">
+                <span className={clsx("h-3 w-3 shrink-0", SEAT_SHAPES[seat] ?? "rounded-full")} style={{ background: seatColor(seat) }} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
                     {nameOf(seat)}
@@ -257,7 +259,7 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
                     {view.finished ? "Partie terminée" : p?.submitted ? "Ordres envoyés" : "Réfléchit…"}
                   </p>
                 </div>
-                <span className="font-display text-xl font-semibold tabular-nums" style={{ color: seatColor(seat) }}>
+                <span className="font-display text-xl tabular-nums" style={{ color: seat === 1 ? "var(--color-ember-ink)" : seatColor(seat) }}>
                   {view.scores[seat] ?? 0}
                   <span className="sr-only"> points sur {view.targetScore}</span>
                 </span>
@@ -272,7 +274,7 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
           </p>
         )}
         {view.finished && (
-          <p role="status" className="rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-gold">
+          <p role="status" className="rounded-2xl bg-gold/10 px-4 py-2.5 text-sm font-bold text-gold">
             Partie terminée : {view.endReason || "fin de partie"}.
           </p>
         )}
@@ -318,7 +320,7 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
               <div
                 role="group"
                 aria-label={`Plateau ${view.w} × ${view.h}. Flèches pour se déplacer, Entrée pour agir, Échap pour annuler.`}
-                className="grid gap-[3px] rounded-2xl border border-line bg-line/40 p-[3px]"
+                className="grid gap-[3px] rounded-[1.25rem] bg-abyss-2 p-[3px]"
                 style={{ gridTemplateColumns: `repeat(${view.w}, minmax(0, 1fr))` }}
                 onKeyDown={onGridKey}
               >
@@ -357,7 +359,7 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
                         onFocus={() => setFocus([x, y])}
                         className={clsx(
                           "relative aspect-square min-w-0 rounded-[6px] text-center transition-colors focus-visible:z-10",
-                          obstacle ? "bg-[repeating-linear-gradient(45deg,var(--color-line),var(--color-line)_4px,var(--color-panel)_4px,var(--color-panel)_8px)]" : "bg-panel",
+                          obstacle ? "bg-[#9aa0b4]" : "bg-panel",
                           guided && tool === "move" && "bg-tide/20 ring-1 ring-tide/60 ring-inset",
                           guided && tool === "attack" && "bg-danger/15 ring-1 ring-danger/60 ring-inset",
                           inPath && "bg-tide/25",
@@ -368,47 +370,43 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
                           <span
                             aria-hidden
                             className={clsx(
-                              "absolute inset-[12%] rounded-full border-2 border-dashed",
+                              "absolute inset-[18%] rounded-full",
                               pointRelics.has(k) && "animate-pulse",
                             )}
                             style={{
-                              borderColor: relicOwner !== null ? seatColor(relicOwner) : "var(--color-gold)",
-                              background: relicOwner !== null ? `${seatColor(relicOwner)}22` : "rgb(245 185 66 / .08)",
+                                                            background: relicOwner !== null ? `${seatColor(relicOwner)}40` : "#ffd75e",
                             }}
                           />
                         )}
                         {relic && !u && (
-                          <span aria-hidden className="absolute inset-0 grid place-items-center text-[clamp(10px,3vw,18px)] text-gold">
+                          <span aria-hidden className="absolute inset-0 grid place-items-center text-[clamp(10px,3vw,18px)] text-ink">
                             ◆
                           </span>
                         )}
                         {u && (
                           <span
                             aria-hidden
-                            className="absolute inset-[8%] flex flex-col items-center justify-center rounded-[10px] border-2"
-                            style={{
-                              borderColor: seatColor(u.seat),
-                              background: `${seatColor(u.seat)}${u.seat === mySeat ? "33" : "22"}`,
-                            }}
+                            className={clsx("absolute inset-[8%] flex flex-col items-center justify-center", u.seat === 1 ? "rounded-[28%]" : "rounded-full")}
+                            style={{ background: seatColor(u.seat), color: onSeat(u.seat) }}
                           >
-                            <span className="text-[clamp(12px,4.2vw,24px)] leading-none">{GLYPH[u.kind]}</span>
+                            <span className="text-[clamp(12px,4vw,22px)] leading-none font-black">{GLYPH[u.kind]}</span>
                             <span className="mt-[2px] flex gap-[2px]">
                               {Array.from({ length: u.maxHp }, (_, i) => (
                                 <span
                                   key={i}
                                   className="h-[4px] w-[4px] rounded-full sm:h-[5px] sm:w-[5px]"
-                                  style={{ background: i < u.hp ? seatColor(u.seat) : "var(--color-line)" }}
+                                  style={{ background: onSeat(u.seat), opacity: i < u.hp ? 1 : 0.3 }}
                                 />
                               ))}
                             </span>
                             {u.seat === mySeat && draftOrder?.kind === "defend" && (
-                              <span className="absolute -top-1 -right-1 text-[10px] sm:text-xs" title="Défense">🛡️</span>
+                              <span className="absolute -top-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-ink text-[9px] font-black text-white" title="Défense">D</span>
                             )}
                           </span>
                         )}
                         {dead && !u && (
                           <span aria-hidden className="absolute inset-0 grid place-items-center text-[clamp(12px,4vw,22px)] opacity-80">
-                            ☠
+                            ×
                           </span>
                         )}
                         {inPath && !u && (
@@ -451,12 +449,12 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
               <h3 className="font-display text-base font-semibold">Mes ordres secrets</h3>
 
               {selUnit && (
-                <div className="flex flex-col gap-2 rounded-2xl border border-line bg-abyss-2 p-3" role="group" aria-label={`Ordre pour ${STATS[selUnit.kind].name}`}>
+                <div className="flex flex-col gap-2 rounded-2xl bg-abyss p-3" role="group" aria-label={`Ordre pour ${STATS[selUnit.kind].name}`}>
                   <p className="text-sm">
                     <span aria-hidden>{GLYPH[selUnit.kind]} </span>
                     <strong>{STATS[selUnit.kind].name}</strong>{" "}
                     <span className="text-muted">
-                      · {selUnit.hp}/{selUnit.maxHp} PV · dépl. {STATS[selUnit.kind].move} · portée {STATS[selUnit.kind].range} · {STATS[selUnit.kind].dmg} dégât(s)
+                      , {selUnit.hp}/{selUnit.maxHp} PV, dépl. {STATS[selUnit.kind].move}, portée {STATS[selUnit.kind].range}, {STATS[selUnit.kind].dmg} dégât(s)
                     </span>
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -485,8 +483,8 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
                   const o = draft[u.id];
                   const empty = o?.kind === "move" && o.path.length === 0;
                   return (
-                    <li key={u.id} className={clsx("flex items-center gap-2 rounded-xl border px-3 py-2 text-sm", u.id === selected ? "border-ink/60" : "border-line")}>
-                      <span aria-hidden className="text-lg">{GLYPH[u.kind]}</span>
+                    <li key={u.id} className={clsx("flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm", u.id === selected ? "bg-ion/15" : "bg-abyss")}>
+                      <span aria-hidden className={clsx("grid h-8 w-8 shrink-0 place-items-center text-sm font-black", mySeat === 1 ? "rounded-[28%]" : "rounded-full")} style={{ background: seatColor(mySeat), color: onSeat(mySeat) }}>{GLYPH[u.kind]}</span>
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{STATS[u.kind].name}</p>
                         <p className="truncate text-xs text-muted">
@@ -527,7 +525,7 @@ export default function HiddenOrdersBoard(props: BoardProps<View>) {
           )}
 
           {view.history.length > 0 && (
-            <details className="group rounded-[var(--radius-panel)] border border-line bg-panel/80 p-4">
+            <details className="group rounded-[var(--radius-panel)] bg-panel p-4">
               <summary className="cursor-pointer text-sm font-semibold">
                 Historique des tours ({view.history.length})
               </summary>
@@ -566,7 +564,7 @@ function Legend() {
         <span aria-hidden className="text-gold">◆</span> Relique (+1 par tour)
       </li>
       <li>
-        <span aria-hidden>▨</span> Obstacle
+        <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm bg-[#9aa0b4]" /> Obstacle
       </li>
     </ul>
   );

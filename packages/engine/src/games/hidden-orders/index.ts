@@ -4,7 +4,7 @@ import { clone } from "../../sdk/util";
 import type { GameDefinition, GameEvent, Outcome, PlayerId, SetupContext } from "../../sdk/types";
 
 /**
- * HIDDEN ORDERS — Love Wars. Turn-based, versus, simultaneous secret orders.
+ * ORDRES SECRETS — Love Wars. Turn-based, versus, simultaneous secret orders.
  *
  * 7×7 tactical grid. Each player commands 3 units (Chevalier, Archer, Éclaireur).
  * Every round both players secretly submit one order per alive unit; when both
@@ -441,8 +441,8 @@ export const hiddenOrders: GameDefinition<HOState, HOAction, HOConfig, HOView> =
     id: HIDDEN_ORDERS_ID,
     version: "1.0.0",
     universe: "love-wars",
-    name: "Hidden Orders",
-    tagline: "Donne tes ordres en secret. Devine les siens.",
+    name: "Ordres secrets",
+    tagline: "Chacun donne ses ordres en secret, puis la manche se joue.",
     description:
       "Un duel tactique sur une grille 7×7 : chaque tour, vous donnez en secret les ordres de vos trois unités, puis tout se résout en même temps. Anticipe, esquive et tiens les reliques.",
     rules: [
@@ -464,7 +464,7 @@ export const hiddenOrders: GameDefinition<HOState, HOAction, HOConfig, HOView> =
     roles: [],
     startRequirements: ["Deux joueurs", "Peut se jouer en asynchrone"],
     material: "strategy_seal",
-    accent: "#3fa7ff",
+    accent: "#15151c",
   },
   configSchema: z.object({
     targetScore: z.number().int().min(1).max(50),
@@ -478,7 +478,7 @@ export const hiddenOrders: GameDefinition<HOState, HOAction, HOConfig, HOView> =
   }),
 
   setup({ seats, seed, config }: SetupContext<HOConfig>): HOState {
-    if (seats.length !== 2) throw new Error("Hidden Orders needs exactly 2 players");
+    if (seats.length !== 2) throw new Error("Ordres secrets needs exactly 2 players");
     const rng = createRng(seed);
     const spawnCells = SPAWN.flatMap((sp) => [[sp.x, sp.y] as Coord, mirror([sp.x, sp.y])]);
     // Obstacle candidates on the seat-1 half (row 2, plus row 3 left of center); each is

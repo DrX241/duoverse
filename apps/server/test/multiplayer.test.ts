@@ -41,7 +41,7 @@ describe("lobby & access control", () => {
   });
 });
 
-describe("Hidden Orders — asynchronous, persisted, secret orders", () => {
+describe("Ordres secrets — asynchronous, persisted, secret orders", () => {
   it("starts without both players online, hides pending orders, survives a server restart", async () => {
     const { a, b } = await pairedDuo(srv.url);
     const sessionId = await lobby(a, "hidden-orders", "duo-async");
@@ -105,7 +105,7 @@ describe("Hidden Orders — asynchronous, persisted, secret orders", () => {
   });
 });
 
-describe("Color Clash — realtime sync, pause on disconnect, reconnection", () => {
+describe("Choc des couleurs — realtime sync, pause on disconnect, reconnection", () => {
   it("synchronizes both players, pauses when one disconnects and resumes on reconnect", async () => {
     const { a, b, duoId } = await pairedDuo(srv.url);
     const sessionId = await lobby(a, "color-clash", "duo-realtime");
@@ -171,7 +171,7 @@ describe("Color Clash — realtime sync, pause on disconnect, reconnection", () 
   });
 });
 
-describe("Blind & Guide — role-based information", () => {
+describe("Guide-moi — role-based information", () => {
   it("the walker only receives its surroundings; the guide gets the full map", async () => {
     const { a, b } = await pairedDuo(srv.url);
     const sessionId = await lobby(a, "blind-and-guide", "duo-realtime");
@@ -220,7 +220,7 @@ describe("rewards idempotency", () => {
 });
 
 describe("Duo World", () => {
-  it("spends DuoCoins server-side and syncs the world to the partner", async () => {
+  it("spends étincelles server-side and syncs the world to the partner", async () => {
     const { a, b } = await pairedDuo(srv.url);
     const sb = await b.connect();
     const updated = new Promise((resolve) => sb.once("world:updated", resolve));

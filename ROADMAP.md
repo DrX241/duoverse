@@ -16,13 +16,13 @@ Legend: ✅ done and tested · 🟡 partial · ⏳ not started (shown as "Bient�
 | Session infrastructure, sync, reconnection, forfeit | ✅ | |
 | Text chat + in-game reactions | ✅ | |
 | Game invitations & notifications (in-app) | ✅ | |
-| Results, XP (individual + duo), DuoCoins, materials, idempotent rewards | ✅ | |
+| Results, XP (individual + duo), étincelles (DuoCoins), materials, idempotent rewards | ✅ | |
 | Trophies (9) & Duo Legacy timeline | ✅ | |
 | Rivalry Meter, records, history | ✅ | |
 | Game Roulette (time + mood) | ✅ | deterministic |
 | Duo World v1: island, build/move/store, live sync, joint projects | ✅ | Observatory needs materials from all four universes and both partners |
-| Games: Blind & Guide, Hidden Orders, Color Clash, Detective Agency (1 hand-written case) | ✅ | |
-| Wildcard mechanic | 🟡 | in Color Clash only |
+| Games: Guide-moi, Ordres secrets, Choc des couleurs, Enquête à deux (1 hand-written case) | ✅ | |
+| Joker mechanic | 🟡 | in Choc des couleurs only |
 | PWA install | 🟡 | manifest + service worker; no offline mode, no push |
 | i18n | 🟡 | French complete; English covers the shell only |
 | Docker, CI, migrations, seed, tests | ✅ | CI workflow written but not yet run on GitHub |

@@ -77,12 +77,12 @@ All variables are documented in [.env.example](.env.example). The server validat
 | 4 | Invite each other into a lobby | ✅ | notifications + "Invitations reçues", e2e |
 | 5 | The 4 MVP games are really playable | ✅ | e2e plays each game with two users. A *complete* run of each game to victory is covered by the engine tests, not by the browser tests. |
 | 6 | Each player only receives what their role allows | ✅ | server-side `getView` filtering, tested per game (engine) and over the network (server tests) |
-| 7 | Realtime actions synchronized | ✅ | server test (Color Clash seen moving by the other socket), e2e |
+| 7 | Realtime actions synchronized | ✅ | server test (Choc des couleurs seen moving by the other socket), e2e |
 | 8 | Async game resumes after closing the app | ✅ | server test (survives a full server restart), e2e (page closed, then reopened) |
 | 9 | Reconnection restores an active game | ✅ | server test (pause → reconnect → same clock), e2e reload |
 | 10 | Results computed & validated server-side | ✅ | engine outcomes, `grantSessionRewards` |
 | 11 | Rewards granted only once | ✅ | idempotency ledger. The test fires concurrent double grants. |
-| 12 | DuoCoins customize the world | ✅ | server test + e2e |
+| 12 | étincelles (DuoCoins) customize the world | ✅ | server test + e2e |
 | 13 | World synced between both accounts | ✅ | `world:updated` event, e2e |
 | 14 | Works on smartphone and desktop | ✅ | e2e `mobile.spec` (Pixel 7: no horizontal scroll, touch D-pad) |
 | 15 | Critical paths covered by automated tests | ✅ | 76 engine + 16 server + 3 e2e tests |
@@ -94,4 +94,4 @@ All variables are documented in [.env.example](.env.example). The server validat
 - **Not built yet:** solo training, same-device local mode, 2v2/matchmaking/tournaments/seasons, push notifications, quiet hours, AI features, premium/payments, voice chat. These are visible as "Bientôt" in the UI.
 - **i18n:** French is complete. The English dictionary only covers navigation and common strings, and the game texts (manifests and detective case) are French only.
 - **Visuals:** avatars and world items use emoji glyphs and CSS. Original illustrations are planned.
-- **Hidden Orders board:** not rotated for seat B (B's units start at the top).
+- **Ordres secrets board:** not rotated for seat B (B's units start at the top).

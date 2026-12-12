@@ -1,62 +1,56 @@
 import Link from "next/link";
+import { listManifests } from "@duoverse/engine";
 import { Logo } from "@/components/Logo";
-
-const UNIVERSES = [
-  { name: "Paradox", color: "#8b6cff", text: "Vous voyez le même monde différemment. L'un explore à l'aveugle, l'autre voit toute la carte." },
-  { name: "Love Wars", color: "#3fa7ff", text: "Ordres secrets, feintes et revanches. La rivalité reste dans le jeu." },
-  { name: "Duo Arena", color: "#ff7a5c", text: "Des duels de deux minutes, pour une pause ou pour départager la soirée." },
-  { name: "Secret Life", color: "#f5b942", text: "Des enquêtes qui avancent sur plusieurs jours, chacun à son rythme." },
-];
+import { COVERS, modesText } from "@/games/meta";
 
 export default function Welcome() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 pb-12">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 pb-10">
       <header className="flex items-center justify-between py-5">
         <Logo />
-        <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:text-ink">
+        <Link href="/login" className="press rounded-full bg-panel px-4 py-2.5 text-sm font-bold">
           Se connecter
         </Link>
       </header>
 
-      <section className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <h1 className="font-display text-4xl leading-[1.05] font-bold sm:text-6xl">
-            Two players.
-            <br />
-            Infinite possibilities.
-          </h1>
-          <p className="mt-5 max-w-[46ch] text-lg text-muted">
-            DUOVERSE est une plateforme de jeux pensée pour deux. Même canapé ou deux villes différentes : vous jouez dans la même partie, chacun sur son appareil.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/register" className="inline-flex h-14 items-center rounded-full bg-ion px-7 font-semibold text-white">
-              Créer mon compte
-            </Link>
-            <Link href="/login" className="inline-flex h-14 items-center rounded-full border border-line px-7 font-semibold">
-              J'ai déjà un compte
-            </Link>
-          </div>
+      <section className="rounded-[2rem] bg-panel px-6 pt-8 pb-6">
+        <div className="relative mx-auto h-44 w-64" aria-hidden>
+          <div className="absolute top-0 left-0 h-44 w-44 rounded-full bg-ion" />
+          <div className="absolute top-8 right-0 h-36 w-36 rounded-[2.25rem] bg-ember mix-blend-multiply" />
         </div>
-
-        <div className="relative mx-auto aspect-square w-full max-w-sm" aria-hidden>
-          <div className="orb-a absolute top-[18%] left-[4%] h-[62%] w-[62%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#b9a8ff,#8b6cff_55%,#4a2fd0)] opacity-90 mix-blend-screen" />
-          <div className="orb-b absolute top-[18%] right-[4%] h-[62%] w-[62%] rounded-full bg-[radial-gradient(circle_at_65%_30%,#ffc2b2,#ff7a5c_55%,#c8402a)] opacity-85 mix-blend-screen" />
-          <p className="absolute inset-x-0 bottom-0 text-center text-sm text-muted">Chacun sa couleur. Ensemble, une troisième.</p>
+        <h1 className="font-display mt-8 text-[2rem] leading-[1.05]">Des jeux à deux, chacun sur son téléphone</h1>
+        <p className="mt-3 text-[17px] leading-relaxed text-muted">
+          Vous jouez dans la même partie, sur le même canapé ou à 500 km. Certains jeux se font ensemble, d'autres l'un contre l'autre.
+        </p>
+        <div className="mt-6 flex flex-col gap-3">
+          <Link href="/register" className="press flex h-14 items-center justify-center rounded-full bg-ink text-[17px] font-bold text-white">
+            Créer mon compte
+          </Link>
+          <Link href="/login" className="press flex h-14 items-center justify-center rounded-full bg-abyss-2 text-[17px] font-bold">
+            J'ai déjà un compte
+          </Link>
         </div>
       </section>
 
-      <section aria-label="Les univers" className="grid gap-3 sm:grid-cols-2">
-        {UNIVERSES.map((u) => (
-          <article key={u.name} className="rounded-2xl border border-line bg-panel/70 p-5" style={{ borderLeftColor: u.color, borderLeftWidth: 4 }}>
-            <h2 className="font-display text-lg font-semibold">{u.name}</h2>
-            <p className="mt-1 text-sm text-muted">{u.text}</p>
-          </article>
-        ))}
+      <section aria-label="Les jeux" className="mt-4 flex flex-col gap-3">
+        {listManifests().map((g) => {
+          const c = COVERS[g.id];
+          return (
+            <article key={g.id} className="flex items-center justify-between gap-3 rounded-[1.75rem] px-5 py-5" style={{ background: c?.bg, color: c?.fg }}>
+              <div className="min-w-0">
+                <h2 className="font-display text-xl leading-tight">{g.name}</h2>
+                <p className="mt-1 text-sm opacity-90">
+                  {modesText(g.modes)}, {g.durationMinutes[0]} à {g.durationMinutes[1]} min
+                </p>
+              </div>
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden>
+                <path d={c?.icon} />
+              </svg>
+            </article>
+          );
+        })}
       </section>
-      <p className="mt-8 text-xs text-faint">
-        Les scores de DUOVERSE mesurent des parties, pas votre relation. Jouez pour le plaisir, la complicité et la revanche.
-      </p>
-      <p className="mt-3 text-xs text-faint">Un jeu édité par MIET.</p>
+      <p className="mt-8 text-center text-xs text-faint">Un jeu édité par MIET.</p>
     </main>
   );
 }

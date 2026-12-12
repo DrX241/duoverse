@@ -1,11 +1,11 @@
 {
   "name": "DUOVERSE",
   "short_name": "DUOVERSE",
-  "description": "Two players. Infinite possibilities. Un jeu édité par MIET.",
+  "description": "Jeux à deux, sur deux téléphones. Édité par MIET.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d0b24",
-  "theme_color": "#0d0b24",
+  "background_color": "#eef0f5",
+  "theme_color": "#eef0f5",
   "icons": [
     {
       "src": "/icon.svg",
@@ -13,5 +13,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "lang": "fr"
 }

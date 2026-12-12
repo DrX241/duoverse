@@ -161,7 +161,7 @@ function DuoSettings({ name: initial }: { name: string }) {
       <Modal open={leaving} onClose={() => setLeaving(false)} title="Quitter le duo ?">
         <div className="space-y-2 text-sm text-muted">
           <p>Le duo sera dissous pour vous deux. Les parties en cours seront annulées et ton ou ta partenaire sera prévenu·e.</p>
-          <p>L'île, les DuoCoins et l'historique restent attachés au duo dissous et ne sont plus modifiables. Vos profils, niveaux individuels et comptes ne changent pas.</p>
+          <p>L'île, les étincelles et l'historique restent attachés au duo dissous et ne sont plus modifiables. Vos profils, niveaux individuels et comptes ne changent pas.</p>
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setLeaving(false)}>

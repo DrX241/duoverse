@@ -63,7 +63,7 @@ No change to the server is needed.
 
 | Game | Shows |
 |---|---|
-| `color-clash` | realtime tick loop, power-ups, Wildcard rule change, pause/resume |
+| `color-clash` | realtime tick loop, power-ups, Joker rule change, pause/resume |
 | `blind-and-guide` | asymmetric roles, radius-limited view, evolving map, coop outcome |
 | `hidden-orders` | simultaneous secret orders, turn-based async, `awaiting`, resolution replay |
 | `detective-agency` | narrative content kept out of the state, per-role documents, agreement mechanic (both must propose the same answer), hints |
@@ -72,7 +72,7 @@ No change to the server is needed.
 
 `computeRewards(manifest, outcome)` in `sdk/rewards.ts` is a pure table:
 - coop success pays more than failure;
-- in versus games the winner earns more individual XP, but the shared DuoCoins are the same whatever the result, so competition never hurts the shared space;
+- in versus games the winner earns more individual XP, but the shared étincelles (DuoCoins) are the same whatever the result, so competition never hurts the shared space;
 - the player who forfeits earns nothing.
 
 The server applies the result exactly once (see ARCHITECTURE §5).

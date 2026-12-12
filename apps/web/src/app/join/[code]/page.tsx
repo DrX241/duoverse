@@ -49,7 +49,7 @@ export default function Join({ params }: { params: Promise<{ code: string }> }) 
         {data.valid ? (
           <>
             <p className="text-sm text-muted">
-              En acceptant, vous partagerez un espace commun : une île, des DuoCoins, un historique de parties et une discussion privée. Chacun garde son profil et peut quitter le duo à tout moment.
+              En acceptant, vous partagerez un espace commun : une île, des étincelles, un historique de parties et une discussion privée. Chacun garde son profil et peut quitter le duo à tout moment.
             </p>
             {err && <ErrorBox message={err} />}
             <Button size="lg" variant="duo" onClick={accept} loading={busy} className="w-full">

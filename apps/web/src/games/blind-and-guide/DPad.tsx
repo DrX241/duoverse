@@ -18,7 +18,7 @@ const KEY_TO_DIR: Record<string, Dir> = {
 };
 
 const LABELS: Record<Dir, string> = { up: "Haut", down: "Bas", left: "Gauche", right: "Droite" };
-const ARROWS: Record<Dir, string> = { up: "▲", down: "▼", left: "◀", right: "▶" };
+const ROTATION: Record<Dir, number> = { up: 0, right: 90, down: 180, left: 270 };
 
 function isTypingTarget(t: EventTarget | null) {
   if (!(t instanceof HTMLElement)) return false;
@@ -112,11 +112,13 @@ export function DPad({
         if (e.detail === 0) onDir(dir);
       }}
       className={clsx(
-        "grid h-14 w-14 touch-none select-none place-items-center rounded-2xl border text-lg transition-colors disabled:opacity-40",
-        active === dir ? "border-tide bg-tide/20 text-ink" : "border-line bg-panel-2 text-muted active:bg-tide/20 active:text-ink",
+        "press grid h-16 w-16 touch-none select-none place-items-center rounded-[1.35rem] text-xl text-white transition-colors disabled:opacity-40",
+        active === dir ? "bg-ion" : "bg-ink active:bg-ion",
       )}
     >
-      <span aria-hidden>{ARROWS[dir]}</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ transform: `rotate(${ROTATION[dir]}deg)` }} aria-hidden>
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
     </button>
   );
   return (

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { memo, useCallback, useEffect, useRef, type CSSProperties } from "react";
 import type { ColorClash, GameEvent } from "@duoverse/engine";
 import { Progress } from "@/components/ui";
-import { SEAT_COLORS, clockText } from "@/lib/format";
+import { SEAT_COLORS, SEAT_SHAPES, clockText } from "@/lib/format";
 import type { BoardProps } from "../types";
 import { DPad, useDirectionKeys, useSwipe, type Dir } from "../blind-and-guide/DPad";
 import { ActionError, BoardOverlays, Toasts, useEventToasts } from "../blind-and-guide/shared";
@@ -16,16 +16,16 @@ const WILDCARDS: Record<ColorClash.WildcardKind, { name: string; text: string }>
   "swap-sides": { name: "Échange", text: "Positions échangées" },
 };
 
-const CELL_TINT = ["bg-ion/55", "bg-ember/55"] as const;
+const CELL_TINT = ["bg-ion", "bg-ember"] as const;
 
 /** One grid cell. Memoized: only re-renders when its owner changes. */
 const Cell = memo(function Cell({ owner }: { owner: number }) {
-  return <div className={clsx("transition-colors duration-150", owner >= 0 ? CELL_TINT[owner] ?? "bg-abyss-2" : "bg-abyss-2")} />;
+  return <div className={clsx("rounded-[22%] transition-colors duration-150", owner >= 0 ? CELL_TINT[owner] ?? "bg-abyss-2" : "bg-abyss-2")} />;
 });
 
 const CellLayer = memo(function CellLayer({ cells, w }: { cells: number[]; w: number }) {
   return (
-    <div className="absolute inset-0 grid gap-px" style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))` }} aria-hidden>
+    <div className="absolute inset-1.5 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))` }} aria-hidden>
       {cells.map((owner, i) => (
         <Cell key={i} owner={owner} />
       ))}
@@ -105,24 +105,23 @@ export default function ColorClashBoard(props: BoardProps<View>) {
 
       <div
         className={clsx(
-          "flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl border px-3 py-1.5 text-sm",
-          wc.active ? "border-gold/50 bg-gold/10" : "border-line bg-panel/60",
+          "flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl px-4 py-2.5 text-sm",
+          wc.active ? "bg-gold/10" : "bg-panel",
         )}
       >
-        <span aria-hidden>🃏</span>
         {!wc.announced || !wcInfo ? (
           <span className="text-muted">
-            Wildcard à mi-temps
-            {clock >= 0 && wc.at > clock && <span className="text-faint"> · dans {clockText(wc.at - clock)}</span>}
+            Joker à mi-temps
+            {clock >= 0 && wc.at > clock && <span className="text-faint">, dans {clockText(wc.at - clock)}</span>}
           </span>
         ) : wc.active ? (
           <>
-            <span className="font-semibold text-gold">Wildcard : {wcInfo.name}</span>
-            <span className="text-ink">— {wcInfo.text}</span>
-            {wc.until > clock && <span className="text-faint">· encore {clockText(wc.until - clock)}</span>}
+            <span className="font-semibold text-gold">Joker : {wcInfo.name}</span>
+            <span className="text-ink">{wcInfo.text}</span>
+            {wc.until > clock && <span className="text-faint">encore {clockText(wc.until - clock)}</span>}
           </>
         ) : (
-          <span className="text-muted">Wildcard terminé ({wcInfo.name})</span>
+          <span className="text-muted">Joker terminé ({wcInfo.name})</span>
         )}
       </div>
 
@@ -134,7 +133,7 @@ export default function ColorClashBoard(props: BoardProps<View>) {
           {...swipe}
           role="img"
           aria-label={`Plateau de ${view.w} sur ${view.h} cases. ${nameOf(0)} : ${view.scores[0] ?? 0} cases, ${nameOf(1)} : ${view.scores[1] ?? 0} cases.`}
-          className="relative w-full touch-none select-none overflow-hidden rounded-2xl border border-line bg-line/60"
+          className="relative w-full touch-none select-none overflow-hidden rounded-[1.5rem] bg-panel"
           style={{ aspectRatio: `${view.w} / ${view.h}` }}
         >
           <CellLayer cells={view.cells} w={view.w} />
@@ -146,7 +145,15 @@ export default function ColorClashBoard(props: BoardProps<View>) {
               style={{ left: `${(pw.x / view.w) * 100}%`, top: `${(pw.y / view.h) * 100}%`, width: `${100 / view.w}%`, height: `${100 / view.h}%` }}
               aria-hidden
             >
-              <span className="animate-pulse text-[min(4.5vw,26px)] leading-none">{pw.kind === "bomb" ? "💣" : "❄️"}</span>
+              {pw.kind === "bomb" ? (
+                <span className="grid h-[70%] w-[70%] place-items-center rounded-full bg-ink" title="Bombe de peinture">
+                  <span className="h-[30%] w-[30%] rounded-full bg-white" />
+                </span>
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-[75%] w-[75%] text-ink" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" aria-label="Gel">
+                  <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+                </svg>
+              )}
             </div>
           ))}
 
@@ -161,19 +168,17 @@ export default function ColorClashBoard(props: BoardProps<View>) {
                 aria-hidden
               >
                 <span
-                  className={clsx("relative grid h-[82%] w-[82%] place-items-center rounded-full border-2", frozen ? "border-tide" : "border-white/90")}
+                  className={clsx("relative grid h-[86%] w-[86%] place-items-center", SEAT_SHAPES[p.seat] ?? "rounded-full")}
                   style={{
-                    background: frozen ? "linear-gradient(135deg,#bfe9ff,#4cc2ff)" : SEAT_COLORS[p.seat] ?? "#fff",
-                    boxShadow: isMe
-                      ? `0 0 0 2px var(--color-abyss), 0 0 0 4px #fff, 0 0 18px ${SEAT_COLORS[p.seat] ?? "#fff"}`
-                      : `0 0 14px ${SEAT_COLORS[p.seat] ?? "#fff"}`,
+                    background: frozen ? "#9aa0b4" : "var(--color-ink)",
+                    boxShadow: isMe ? "0 0 0 3px #fff" : undefined,
                   }}
                 >
-                  {frozen && <span className="text-[min(3.5vw,18px)] leading-none">❄</span>}
+                  <span className={clsx("h-[42%] w-[42%]", SEAT_SHAPES[p.seat] ?? "rounded-full")} style={{ background: SEAT_COLORS[p.seat] ?? "#fff" }} />
                 </span>
                 {isMe && (
                   <span className={clsx("absolute left-1/2", p.y === 0 ? "-bottom-[55%]" : "-top-[55%]")} style={{ transform: "translateX(-50%)" }}>
-                    <span className="block rounded-full bg-ink px-1.5 text-[10px] leading-4 font-bold text-abyss">Toi</span>
+                    <span className="block rounded-full bg-ink px-1.5 text-[10px] leading-4 font-bold text-white">Toi</span>
                   </span>
                 )}
               </div>
@@ -187,10 +192,10 @@ export default function ColorClashBoard(props: BoardProps<View>) {
 
       {/* Controls */}
       {me >= 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="max-w-[14rem] text-sm text-muted">
+        <div className="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
+          <p className="max-w-[18rem] text-center text-sm text-muted sm:text-left">
             Flèches, ZQSD ou WASD. Sur mobile : glisse sur le plateau ou utilise le pad.
-            {myPlayer && myPlayer.frozenUntil > clock && <span className="mt-1 block font-semibold text-tide">❄ Tu es gelé !</span>}
+            {myPlayer && myPlayer.frozenUntil > clock && <span className="mt-1 block font-bold text-ink">Tu es gelé, attends un instant.</span>}
           </p>
           <DPad onDir={go} disabled={!canPlay} active={myDir} label="Diriger ton pinceau" />
         </div>
@@ -222,16 +227,16 @@ function ScoreCard({
   return (
     <div
       style={style}
-      className={clsx("min-w-0 rounded-xl border bg-panel/70 px-2.5 py-1.5", seat === 0 ? "border-ion/40" : "border-ember/40", align === "right" && "text-right")}
+      className={clsx("min-w-0 rounded-2xl bg-panel px-3 py-2", align === "right" && "text-right")}
     >
       <div className={clsx("flex items-center gap-1.5", align === "right" && "flex-row-reverse")}>
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+        <span className={clsx("h-3 w-3 shrink-0", SEAT_SHAPES[seat] ?? "rounded-full")} style={{ background: color }} aria-hidden />
         <span className="truncate text-xs font-semibold sm:text-sm">
           {name}
           {isMe && <span className="font-normal text-muted"> (toi)</span>}
         </span>
       </div>
-      <div className="font-display text-xl tabular-nums sm:text-2xl" style={{ color }} aria-label={`${name} : ${score} cases`}>
+      <div className="font-display text-2xl tabular-nums" style={{ color: seat === 1 ? "var(--color-ember-ink)" : color }} aria-label={`${name} : ${score} cases`}>
         {score}
       </div>
       <Progress value={score} max={total} color={color} label={`Territoire de ${name}`} />
@@ -245,17 +250,17 @@ function describeEvent(e: GameEvent, me: number, nameOf: (seat: number) => strin
     const seat = typeof p.seat === "number" ? p.seat : -1;
     const tone = seat === 0 ? ("ion" as const) : ("ember" as const);
     if (p.kind === "bomb") {
-      return { text: seat === me ? "💣 Bombe de peinture !" : `💣 ${nameOf(seat)} a lancé une bombe de peinture`, tone };
+      return { text: seat === me ? "Bombe de peinture : 9 cases d'un coup" : `${nameOf(seat)} a lancé une bombe de peinture`, tone };
     }
     if (p.kind === "freeze") {
-      if (seat === me) return { text: "❄️ Ton adversaire est gelé", tone };
-      if (me >= 0) return { text: "❄️ Tu es gelé !", tone: "tide" as const };
-      return { text: `❄️ ${nameOf(seat)} a gelé son adversaire`, tone };
+      if (seat === me) return { text: "Ton adversaire est gelé", tone };
+      if (me >= 0) return { text: "Tu es gelé", tone: "tide" as const };
+      return { text: `${nameOf(seat)} a gelé son adversaire`, tone };
     }
   }
   if (e.type === "wildcard" && typeof p.kind === "string" && p.kind in WILDCARDS) {
     const w = WILDCARDS[p.kind as ColorClash.WildcardKind];
-    return { text: `🃏 Wildcard : ${w.name} — ${w.text}`, tone: "gold" as const };
+    return { text: `Joker : ${w.name} — ${w.text}`, tone: "gold" as const };
   }
   return null;
 }

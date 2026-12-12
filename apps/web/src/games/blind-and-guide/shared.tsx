@@ -7,12 +7,12 @@ import type { GameEvent } from "@duoverse/engine";
 export function BoardOverlays({ clock, paused }: { clock: number; paused: boolean }) {
   if (paused) {
     return (
-      <div role="status" className="absolute inset-0 z-20 grid place-items-center rounded-2xl bg-abyss/80 p-4 text-center backdrop-blur-sm">
+      <div role="status" className="absolute inset-0 z-20 grid place-items-center rounded-[1.25rem] bg-abyss/90 p-4 text-center">
         <div className="flex flex-col items-center gap-2">
-          <span className="text-2xl" aria-hidden>
-            ⏸
-          </span>
-          <p className="font-semibold">En pause — en attente de reconnexion</p>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+          </svg>
+          <p className="font-bold">En pause : en attente de reconnexion</p>
         </div>
       </div>
     );
@@ -21,7 +21,7 @@ export function BoardOverlays({ clock, paused }: { clock: number; paused: boolea
     const n = Math.max(1, Math.ceil(-clock / 1000));
     return (
       <div role="status" aria-live="assertive" className="pointer-events-none absolute inset-0 z-20 grid place-items-center rounded-2xl bg-abyss/55">
-        <span key={n} className="font-display text-7xl font-bold text-ink drop-shadow-[0_0_30px_rgb(76_194_255/.6)] sm:text-8xl">
+        <span key={n} className="font-display text-8xl text-ink">
           {n}
         </span>
         <span className="sr-only">Départ dans {n}</span>
@@ -43,7 +43,7 @@ export function ActionError({ message, onClose }: { message: string | null; onCl
   }, [message]);
   if (!message) return null;
   return (
-    <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-1.5 text-sm text-[#ffb3c0]">
+    <div role="alert" className="flex items-center justify-between gap-2 rounded-2xl bg-danger/10 px-4 py-2 text-sm font-bold text-danger">
       <span>{message}</span>
       <button type="button" onClick={onClose} aria-label="Fermer le message" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-lg hover:bg-danger/20">
         ×
@@ -91,12 +91,12 @@ export function useEventToasts(events: GameEvent[], describe: (e: GameEvent) => 
 }
 
 const TOAST_TONES: Record<Toast["tone"], string> = {
-  ion: "border-ion/50 bg-ion/20",
-  ember: "border-ember/50 bg-ember/20",
-  tide: "border-tide/50 bg-tide/20",
-  gold: "border-gold/50 bg-gold/15",
-  ok: "border-ok/50 bg-ok/15",
-  danger: "border-danger/50 bg-danger/15",
+  ion: "bg-ion text-white",
+  ember: "bg-ember text-ink",
+  tide: "bg-ink text-white",
+  gold: "bg-[#ffd75e] text-ink",
+  ok: "bg-ok text-white",
+  danger: "bg-danger text-white",
 };
 
 /** Banner stack, placed at the top of a `relative` container. */
@@ -104,7 +104,7 @@ export function Toasts({ toasts }: { toasts: Toast[] }) {
   return (
     <div aria-live="polite" className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-center gap-1.5">
       {toasts.map((t) => (
-        <div key={t.id} className={clsx("max-w-full rounded-full border px-3 py-1 text-center text-sm font-semibold text-ink backdrop-blur-md", TOAST_TONES[t.tone])}>
+        <div key={t.id} className={clsx("pop max-w-full rounded-full px-4 py-1.5 text-center text-sm font-bold", TOAST_TONES[t.tone])}>
           {t.text}
         </div>
       ))}
